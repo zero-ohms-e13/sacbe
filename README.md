@@ -2,7 +2,7 @@
 
 App de scouting y directorio de equipos de FTC, hecha por Zero-Ohms Robotics (FTC 39538). Funciona sin internet y se instala como app en Android.
 
-**Estado:** en construcción. Está lista la base: instalar la app, elegir tu equipo y guardar en el dispositivo. El plan completo está en [PLAN.md](PLAN.md).
+**Estado:** en construcción. Ya se puede instalar, elegir tu equipo y tu regional, y armar la lista de equipos del evento sin internet. El plan completo está en [PLAN.md](PLAN.md).
 
 ## Instalar en la computadora
 
@@ -21,6 +21,14 @@ npm run test:e2e
 ```
 
 La primera prueba los cálculos y los datos. La segunda abre la app compilada en un navegador, también sin conexión. Antes de la primera vez: `npx playwright install chromium`.
+
+## Actualizar los equipos y regionales
+
+```
+node herramientas/catalogo.mjs
+```
+
+Descarga de FTCScout los equipos y regionales de México y los guarda en `public/catalogo-mx.json`, para buscarlos sin internet. Conviene hacerlo antes de cada evento.
 
 ## Publicar
 
@@ -42,6 +50,10 @@ Cuando hay una versión nueva, la app avisa y tú decides cuándo actualizar.
 - No se guardan nombres, teléfonos ni fotos de alumnos.
 - Este repositorio es público. No subas datos reales, respaldos (`.sacbe`), `.csv` ni archivos `.env`.
 - Los datos de prueba usan equipos inventados, del 90001 en adelante.
+
+## Créditos
+
+Los datos de equipos y eventos vienen de [FTCScout](https://ftcscout.org) y de la [FTC Events API](https://ftc-events.firstinspires.org/services/API), y se usan sin fines de lucro. FIRST® and FIRST® Tech Challenge are registered trademarks of FIRST® (www.firstinspires.org) which is not overseeing, involved with, or responsible for this activity, product, or service.
 
 ## Carpetas
 

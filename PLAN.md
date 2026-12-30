@@ -196,7 +196,7 @@ Mismas tablas y columnas que `esquema.sql`. Lo que agrego en el dispositivo:
 | Tabla `borrados` | Sin ella, un registro borrado regresa al importar un archivo viejo. |
 | Llaves como `chasis_tipo_otro` dentro de `datos` | Guardan el texto de "Otro" sin cambiar la opción elegida. |
 
-**Dos eventos precargados con `id` fijo**, iguales en todos los dispositivos: "Ensayo 9 y 10 de enero" y "Regional Yucatán". Así lo del ensayo no se mezcla con lo real.
+**Dos eventos con `id` fijo**, iguales en todos los dispositivos del equipo: "Ensayo" y el regional que se elige al instalar. Así lo del ensayo no se mezcla con lo real.
 
 **Nuestro equipo** es el que se elige al instalar. Tiene ficha, pero no cuenta como pendiente ni aparece en la lista de alianzas.
 

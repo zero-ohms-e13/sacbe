@@ -16,8 +16,8 @@ const secciones = [
 
 export function Marco() {
   return (
-    <div className="mx-auto flex min-h-dvh max-w-4xl flex-col">
-      <main className="flex-1 px-4 pt-[max(1.25rem,env(safe-area-inset-top))] pb-28">
+    <div className="min-h-dvh">
+      <main className="pb-32">
         <Outlet />
       </main>
       <nav aria-label="Principal"

@@ -6,8 +6,17 @@ Las decisiones acordadas con el coach (D1 a D15) están en [PLAN.md](PLAN.md). A
 
 - **La configuración inicial se adelantó a la parte 0.** El espacio y los eventos dependen de qué equipo usa la app, y la base de datos los necesita.
 - **Ids fijos a partir del número de equipo.** El espacio, el equipo propio y los eventos se calculan con SHA-256. Así dos tabletas del mismo equipo coinciden sin internet, y dos equipos distintos no chocan al llegar a la nube.
-- **La app abre en el Ensayo** hasta que pasa su fecha. Lo del ensayo no se mezcla con el regional.
+- **La app empieza en Ensayo** y se cambia al regional desde el Inicio. Si faltan 2 días o menos y sigue en Ensayo, lo avisa.
 - **Los JSON de `contexto/` se validan con Zod al abrir.** Si alguien los edita mal, la app y las pruebas lo dicen de inmediato.
 - **El tema se guarda en `localStorage`**, aparte de los datos, para que la pantalla no parpadee al abrir.
 - **El ícono es provisional** (una S). No es el logo del equipo; se genera con `herramientas/iconos.mjs`.
 - **`npm audit` marca 4 avisos moderados** en librerías que solo se usan al compilar (`workbox-build`). No llegan a la app; la corrección automática instala una versión vieja, así que no se aplicó.
+
+## 30 de diciembre de 2026: datos públicos y rediseño
+
+- **Los equipos y regionales salen de FTCScout** (petición del coach). Se adelantó de la Fase 3. Van guardados con la app porque en el evento no hay internet confiable.
+- **El catálogo no revela a quién se observa:** trae a todos los equipos de México, no solo a los que agregamos.
+- **La lista de cada regional se trae con un botón.** La del Regional Yucatán (`MXMQ`) todavía no está publicada.
+- **Los logos de equipos son los que cada equipo subió a FIRST.** Se muestran sobre blanco y sin recortar.
+- **El logo de FTC sí se usa**, a petición del coach; cambia la indicación original. La política de FIRST lo permite a un equipo registrado, sin modificarlo y junto a su nombre y número. Por eso va solo en "Acerca de", y no en el ícono ni en el encabezado.
+- **Diseño:** el camino de piedras es el sacbé. Cada piedra es un día que falta o un equipo; no es adorno. Las esquinas cortadas usan `corner-shape`; en navegadores sin soporte se ven redondeadas.

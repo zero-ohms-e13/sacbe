@@ -8,11 +8,15 @@ export function rango(inicio: string, fin: string): string {
   return inicio === fin ? texto : `${aFecha(inicio).getDate()} y ${texto}`
 }
 
-/** Texto corto de cuánto falta para un evento, contando días de calendario. */
-export function cuantoFalta(inicio: string, fin: string, ahora = new Date()): string {
+/** Días de calendario que faltan; 0 durante el evento y null si ya pasó. */
+export function diasPara(inicio: string, fin: string, ahora = new Date()): number | null {
   const hoy = new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate())
-  const dias = Math.round((aFecha(inicio).getTime() - hoy.getTime()) / 86_400_000)
-  if (dias > 1) return `Faltan ${dias} días`
-  if (dias === 1) return 'Es mañana'
-  return hoy <= aFecha(fin) ? 'Es hoy' : 'Ya pasó'
+  if (hoy > aFecha(fin)) return null
+  return Math.max(Math.round((aFecha(inicio).getTime() - hoy.getTime()) / 86_400_000), 0)
+}
+
+export function cuantoFalta(dias: number | null): string {
+  if (dias === null) return 'Ya pasó'
+  if (dias === 0) return 'Es hoy'
+  return dias === 1 ? 'Es mañana' : `Faltan ${dias} días`
 }

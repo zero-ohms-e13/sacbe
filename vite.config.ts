@@ -13,7 +13,7 @@ export default defineConfig({
       // La app nunca se actualiza sola: el coach decide cuándo.
       registerType: 'prompt',
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,woff2,json}'],
         navigateFallback: 'index.html',
       },
       manifest: {

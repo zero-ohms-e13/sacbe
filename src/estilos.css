@@ -25,6 +25,7 @@
   --titulo: #590202;
   --acento: #9a590c;
   --error: #a11212;
+  --placa-borde: #590202;
 }
 
 :root[data-tema='oscuro'] {
@@ -37,6 +38,7 @@
   --titulo: #f3e2c1;
   --acento: #d9923f;
   --error: #ff9c8a;
+  --placa-borde: #cdb48c;
 }
 
 @layer base {
@@ -63,8 +65,10 @@
   min-height: 56px;
   align-items: center;
   justify-content: center;
+  text-align: center;
   gap: 0.5rem;
-  border-radius: 10px;
+  border-radius: 12px;
+  corner-shape: bevel;
   border: 2px solid var(--borde);
   padding: 0 1.25rem;
   font-size: 1.125rem;
@@ -90,4 +94,38 @@
   }
   &[aria-checked='true']::before { content: '✓'; }
   :root[data-tema='oscuro'] &[aria-checked='true'] { border-color: #f3e2c1; }
+}
+
+/* Esquinas cortadas, como las letras de Chakra Petch. Sin soporte, quedan redondeadas. */
+@utility bisel {
+  border-radius: 12px;
+  corner-shape: bevel;
+}
+
+@utility contenido {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 56rem;
+  padding-inline: 1rem;
+}
+
+@utility entrada {
+  display: block;
+  width: 100%;
+  min-height: 56px;
+  border: 2px solid var(--borde);
+  border-radius: 12px;
+  corner-shape: bevel;
+  background: var(--superficie);
+  padding-inline: 1rem;
+  font-size: 1.25rem;
+}
+
+@keyframes colocar {
+  from { opacity: 0; translate: 0 -10px; }
+}
+.piedra { animation: colocar 260ms ease-out backwards; }
+
+@media (prefers-reduced-motion: reduce) {
+  .piedra { animation: none; }
 }

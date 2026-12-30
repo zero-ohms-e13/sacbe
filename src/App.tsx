@@ -3,9 +3,12 @@ import { Navigate, Route, Routes } from 'react-router'
 import { AvisoVersion } from './componentes/AvisoVersion'
 import { Marco } from './componentes/Marco'
 import { bd } from './datos/bd'
+import { AgregarEquipos } from './pantallas/AgregarEquipos'
 import { Bienvenida } from './pantallas/Bienvenida'
+import { Equipos } from './pantallas/Equipos'
 import { Inicio } from './pantallas/Inicio'
 import { Mas } from './pantallas/Mas'
+import { PerfilEquipo } from './pantallas/PerfilEquipo'
 import { Proximamente } from './pantallas/Proximamente'
 
 export function App() {
@@ -22,7 +25,9 @@ export function App() {
         <Routes>
           <Route element={<Marco />}>
             <Route index element={<Inicio ajustes={ajustes} />} />
-            <Route path="equipos" element={<Proximamente titulo="Equipos" texto="Aquí vas a registrar a los equipos del evento y llenar su ficha." />} />
+            <Route path="equipos" element={<Equipos ajustes={ajustes} />} />
+            <Route path="equipos/agregar" element={<AgregarEquipos ajustes={ajustes} />} />
+            <Route path="equipos/:numero" element={<PerfilEquipo ajustes={ajustes} />} />
             <Route path="camara" element={<Proximamente titulo="Cámara" texto="Aquí vas a tomar fotos y videos cortos de los robots." />} />
             <Route path="partidos" element={<Proximamente titulo="Partidos" texto="Aquí vas a apuntar con botones lo que hace un robot en cada partido." />} />
             <Route path="mas" element={<Mas />} />
