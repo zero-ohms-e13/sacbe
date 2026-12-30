@@ -12,13 +12,14 @@ export async function pesoVideos(bd: BaseSacbe) {
   return { cuantos, peso }
 }
 
-export async function crearArchivo(bd: BaseSacbe, ajustes: Ajustes, tipo: TipoArchivo, conVideos: boolean): Promise<{ archivo: Blob; nombre: string }> {
+/** `soloTexto` deja fuera fotos, videos y logos, para los códigos QR. */
+export async function crearArchivo(bd: BaseSacbe, ajustes: Ajustes, tipo: TipoArchivo, conVideos: boolean, soloTexto = false): Promise<{ archivo: Blob; nombre: string }> {
   if (tipo === 'respaldo' && ajustes.modo !== 'coach') throw new Error('Solo el coach hace el respaldo completo')
   const espacio = (await bd.espacios.get(ajustes.espacio_id))!
   const ahora = new Date()
   const captura = tipo !== 'lista'
   const equipos = await bd.equipos.toArray()
-  const medios = captura ? (await bd.medios.toArray()).filter((m) => conVideos || m.tipo === 'foto' || m.enlace) : []
+  const medios = captura ? (await bd.medios.toArray()).filter((m) => m.enlace || (!soloTexto && (conVideos || m.tipo === 'foto'))) : []
 
   const contenido: Contenido = {
     formato: 'sacbe', version: 1, tipo, espacio, creado_at: ahora.toISOString(), autor: autorDe(ajustes), dispositivo: ajustes.dispositivo,
@@ -40,7 +41,7 @@ export async function crearArchivo(bd: BaseSacbe, ajustes: Ajustes, tipo: TipoAr
   }
   const archivo = await crearZip([
     { nombre: 'datos.json', contenido: new Blob([JSON.stringify(contenido)]) },
-    ...equipos.flatMap((e) => (e.logo_blob ? [{ nombre: `logos/${e.id}`, contenido: e.logo_blob }] : [])),
+    ...equipos.flatMap((e) => (e.logo_blob && !soloTexto ? [{ nombre: `logos/${e.id}`, contenido: e.logo_blob }] : [])),
     ...medios.flatMap((m) => (m.blob ? [{ nombre: `medios/${m.id}`, contenido: m.blob }] : [])),
   ])
   const dos = (n: number) => String(n).padStart(2, '0')

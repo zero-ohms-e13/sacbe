@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { ElegirArchivo } from '../componentes/ElegirArchivo'
+import { LeerQR } from '../componentes/LeerQR'
 import { Opciones } from '../componentes/Opciones'
 import { LogoFTC } from '../componentes/Placa'
 import { SelectorEvento } from '../componentes/SelectorEvento'
@@ -139,9 +140,10 @@ export function Bienvenida() {
           {error('general')}
           <button className="boton boton-principal min-h-16 w-full text-xl" disabled={guardando}>Empezar</button>
           <div className="border-t-2 border-borde pt-6">
-            <h2 className="text-2xl">¿Ya tienes un archivo de Sacbé?</h2>
-            <p className="mt-2 mb-4 text-lg">Empieza con tu respaldo o con la lista que te mandó tu coach.</p>
+            <h2 className="text-2xl">¿Tu equipo ya usa Sacbé?</h2>
+            <p className="mt-2 mb-4 text-lg">Empieza con un archivo (tu respaldo o la lista de tu coach), o lee los códigos QR de otro dispositivo.</p>
             <ElegirArchivo etiqueta="Elegir archivo" ocupado={guardando} alElegir={([a]) => void conArchivo(a!)} />
+            <LeerQR ocupado={guardando} alLeer={(a) => void conArchivo(a)} />
             <div role="alert">{error('archivo')}</div>
           </div>
         </div>

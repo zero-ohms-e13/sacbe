@@ -4,6 +4,7 @@ import { Link, useNavigate, useParams } from 'react-router'
 import { CierrePartido } from '../componentes/CierrePartido'
 import { ConTerminos } from '../componentes/Globo'
 import { Placa } from '../componentes/Placa'
+import { usarPantallaEncendida } from '../componentes/usarPantallaEncendida'
 import { usarCatalogo } from '../componentes/usarCatalogo'
 import { bd } from '../datos/bd'
 import { anotar, asegurarEquipo, leerObservacion } from '../datos/partidos'
@@ -254,12 +255,9 @@ function usarReloj(inicio: string | undefined, activo: boolean): Reloj {
     setAhora(Date.now())
     if (!corre) return
     const t = setInterval(() => setAhora(Date.now()), 200)
-    // La pantalla no se apaga mientras corre. Si el dispositivo no puede, no pasa nada.
-    let candado: WakeLockSentinel | undefined
-    let vigente = true
-    navigator.wakeLock?.request('screen').then((c) => { if (vigente) candado = c; else void c.release() }, () => {})
-    return () => { vigente = false; clearInterval(t); void candado?.release() }
+    return () => clearInterval(t)
   }, [corre, inicio])
+  usarPantallaEncendida(corre)
   const abierta = r.faltaFlower === 0
   useEffect(() => { if (corre && abierta) navigator.vibrate?.(300) }, [corre, abierta])
   return r

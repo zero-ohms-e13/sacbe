@@ -57,7 +57,7 @@ Cuando hay una versión nueva, la app avisa y tú decides cuándo actualizar.
 ## Antes del evento
 
 1. Con internet, abre la app en cada dispositivo, instálala y acepta la versión nueva si avisa.
-2. Agrega el regional y sus equipos en un dispositivo. En **Más → Pasar datos**, manda la **Lista para scouts** a los demás.
+2. Agrega el regional y sus equipos en un dispositivo. En **Más → Pasar datos**, manda la **Lista para scouts** a los demás, con códigos QR o con el archivo.
 3. En cada tableta, pon modo Scout con un número distinto. El PIN lo sabe solo el coach.
 4. Llena la ficha de nuestro robot.
 5. Imprime varias fichas en blanco.
@@ -89,7 +89,11 @@ Para que salgan los avisos hay que llenar la ficha de nuestro robot.
 
 ## Pasar datos y respaldar
 
-En **Más → Pasar datos**. El archivo queda en Descargas y se manda con Quick Share, cable o memoria.
+En **Más → Pasar datos** hay dos formas, y las dos sirven sin internet.
+
+**Con códigos QR**, si están juntos: un dispositivo toca **Mostrar códigos QR** y el otro **Leer códigos QR**. Los códigos cambian solos; hay que apuntar hasta que el contador llegue al total. Llevan fichas, puntajes, partidos y contactos, pero no fotos, videos ni logos. Sirven para enviar al coach y para la lista de scouts, también en una tableta nueva.
+
+**Con un archivo**, que queda en Descargas y se manda con Quick Share, cable o memoria:
 
 | Archivo | Quién | Qué lleva |
 |---|---|---|

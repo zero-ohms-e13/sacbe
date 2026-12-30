@@ -2,14 +2,17 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { ElegirArchivo } from '../componentes/ElegirArchivo'
+import { LeerQR } from '../componentes/LeerQR'
+import { MostrarQR } from '../componentes/MostrarQR'
 import { tamano } from '../datos/almacenamiento'
 import { bd } from '../datos/bd'
-import { anotarRespaldo } from '../datos/respaldo'
+import { anotarRespaldo, mediosSinGuardar } from '../datos/respaldo'
 import type { Ajustes } from '../datos/tipos'
 import { crearArchivo, pesoVideos } from '../intercambio/exportar'
 import type { TipoArchivo } from '../intercambio/formato'
 import { crearHoja } from '../intercambio/hoja'
 import { AvisoArchivo, juntar, leerArchivo, type Resumen } from '../intercambio/importar'
+import { aCodigos, MAX_CODIGOS } from '../intercambio/qr'
 import { campos } from '../juego/biobuzz'
 import { enTexto } from '../logica/texto'
 
@@ -44,6 +47,7 @@ export function PasarDatos({ ajustes }: { ajustes: Ajustes }) {
             {coach ? 'Elige los archivos de tus scouts, o un respaldo. Puedes elegir varios.' : 'Elige el archivo que te mandó tu coach.'} Se juntan con lo que ya tienes, sin borrar nada.
           </p>
           <ElegirArchivo etiqueta={leyendo ? 'Juntando…' : 'Elegir archivos'} ocupado={leyendo} varios principal={coach} alElegir={(a) => void recibir(a)} />
+          <LeerQR ocupado={leyendo} alLeer={(a) => void recibir([a])} />
           <div role="status" className="space-y-6">
             {recibidos.map((r, i) => <Recibido key={i} {...r} />)}
           </div>
@@ -65,7 +69,9 @@ export function PasarDatos({ ajustes }: { ajustes: Ajustes }) {
       </div>
 
       <section className="mt-10 max-w-prose border-t-2 border-borde pt-6 text-lg">
-        <h2 className="mb-2 text-2xl">Cómo mandarlo sin internet</h2>
+        <h2 className="mb-2 text-2xl">Con códigos QR</h2>
+        <p className="mb-6">Lo más rápido si están juntos. Un dispositivo muestra los códigos y el otro los lee con la cámara. No llevan fotos, videos ni logos.</p>
+        <h2 className="mb-2 text-2xl">Con un archivo</h2>
         <ol className="list-decimal space-y-1 pl-6">
           <li>Prepara el archivo y guárdalo. Queda en Descargas.</li>
           <li>Abre la app Archivos, tócalo y elige Compartir → Quick Share. También sirve un cable o una memoria.</li>
@@ -85,6 +91,8 @@ function Hacer({ ajustes, que, titulo, texto, boton, principal }: {
   const [listo, setListo] = useState<{ archivo: File; hora: string; guardado?: boolean }>()
   const [ocupado, setOcupado] = useState(false)
   const [aviso, setAviso] = useState('')
+  const [qr, setQr] = useState<{ codigos: string[]; hora: string; faltan: number }>()
+  const [enviado, setEnviado] = useState('')
 
   async function preparar() {
     setOcupado(true)
@@ -100,6 +108,25 @@ function Hacer({ ajustes, que, titulo, texto, boton, principal }: {
       setAviso('No se pudo hacer el archivo. Revisa el espacio libre o hazlo sin videos.')
     }
     setOcupado(false)
+  }
+  async function mostrar() {
+    setOcupado(true)
+    setAviso('')
+    setEnviado('')
+    try {
+      const hora = new Date().toISOString()
+      const codigos = await aCodigos((await crearArchivo(bd, ajustes, que as TipoArchivo, false, true)).archivo)
+      if (codigos.length > MAX_CODIGOS) setAviso('Es demasiado para códigos QR. Usa el archivo.')
+      else setQr({ codigos, hora, faltan: llevaMedios ? await mediosSinGuardar(bd, ajustes) : 0 })
+    } catch {
+      setAviso('No se pudieron hacer los códigos. Usa el archivo.')
+    }
+    setOcupado(false)
+  }
+  async function recibido() {
+    // Con fotos o videos pendientes, el aviso de "falta enviar" se queda.
+    if (llevaMedios && qr!.faltan === 0) await anotarRespaldo(bd, qr!.hora)
+    setEnviado(qr!.faltan > 0 ? 'Listo. Falta mandar las fotos y videos con el archivo.' : 'Listo.')
   }
   async function anotar() {
     if (llevaMedios) await anotarRespaldo(bd, listo!.hora)
@@ -133,9 +160,12 @@ function Hacer({ ajustes, que, titulo, texto, boton, principal }: {
         </button>
       )}
       {!listo ? (
-        <button className={`boton mt-4 ${principal ? 'boton-principal' : 'bg-superficie'}`} disabled={ocupado} onClick={() => void preparar()}>
-          {ocupado ? 'Preparando…' : boton}
-        </button>
+        <div className="mt-4 flex flex-wrap gap-2">
+          <button className={`boton ${principal ? 'boton-principal' : 'bg-superficie'}`} disabled={ocupado} onClick={() => void preparar()}>
+            {ocupado ? 'Preparando…' : boton}
+          </button>
+          {(que === 'para_coach' || que === 'lista') && <button className="boton bg-superficie" disabled={ocupado} onClick={() => void mostrar()}>Mostrar códigos QR</button>}
+        </div>
       ) : (
         <div className="mt-4">
           <p className="text-lg font-semibold break-all">{listo.archivo.name}</p>
@@ -148,6 +178,11 @@ function Hacer({ ajustes, que, titulo, texto, boton, principal }: {
           <p role="status" className="mt-3 text-lg font-semibold empty:hidden">{listo.guardado && 'Listo. Revisa que esté en Descargas.'}</p>
         </div>
       )}
+      {qr && (
+        <MostrarQR codigos={qr.codigos} alRecibido={() => void recibido()} alCerrar={() => setQr(undefined)}
+          nota={qr.faltan > 0 ? 'Las fotos y videos no van aquí. Mándalos después con el archivo.' : undefined} />
+      )}
+      <p role="status" className="mt-3 text-lg font-semibold empty:hidden">{enviado}</p>
       <p role="alert" className="mt-3 text-lg font-semibold text-error empty:hidden">{aviso}</p>
     </section>
   )

@@ -14,4 +14,8 @@ export async function faltaRespaldo(bd: BaseSacbe, ajustes: Ajustes): Promise<bo
   return nuevos.some((n) => n > 0)
 }
 
+/** Fotos o videos que todavía no van en ningún archivo. Los códigos QR no los llevan. */
+export const mediosSinGuardar = (bd: BaseSacbe, ajustes: Ajustes) =>
+  bd.medios.filter((m) => !!m.blob && m.creado_at > (ajustes.ultimo_archivo ?? '')).count()
+
 export const anotarRespaldo = (bd: BaseSacbe, hora: string) => bd.ajustes.update('este', { ultimo_archivo: hora })

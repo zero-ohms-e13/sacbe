@@ -1,6 +1,6 @@
 # Plan de Sacbé
 
-Estado: **aprobado por el coach el 30 de diciembre de 2026**. Fase 1 construida y publicada en https://sacbeftc.vercel.app, sin QR. Falta probarla en la tableta y la prueba de los 3 minutos.
+Estado: **aprobado por el coach el 30 de diciembre de 2026**. Fase 1 construida y publicada en https://sacbeftc.vercel.app, con QR. Falta probarla en la tableta y la prueba de los 3 minutos.
 
 Este plan cubre la Fase 1 (scouting sin internet). Las Fases 2 y 3 solo aparecen donde una decisión de hoy las afecta.
 

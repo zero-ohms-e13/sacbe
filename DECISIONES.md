@@ -81,3 +81,12 @@ Las decisiones acordadas con el coach (D1 a D15) están en [PLAN.md](PLAN.md). A
 - **Un solo aviso fijo cuando algo no se guarda.** Los toques no atrapan sus errores: así el aviso sale siempre, aunque la persona haya bajado en la página.
 - **Sin QR en la Fase 1.** Los archivos `.sacbe` cubren lo mismo y llevan fotos.
 - **Medido con 40 equipos, 80 partidos y 120 fotos, con el procesador 4 veces más lento:** cada pantalla abre en cerca de 1 segundo.
+
+## 30 de diciembre de 2026: códigos QR
+
+- **Sí hubo tiempo para los QR.** Llevan el mismo `.sacbe`, sin fotos, videos ni logos, y se juntan con las mismas reglas.
+- **El respaldo del coach no se pasa por QR**, para que sus notas no queden a la vista en una pantalla.
+- **Los códigos se repiten en otro orden cada vuelta.** Así no se pierde siempre el mismo. El orden de lectura no importa.
+- **30 equipos con ficha rápida y 20 partidos caben en 30 códigos**, unos 9 segundos por vuelta. Con más de 200 la app pide usar el archivo.
+- **"Ya lo recibió" lo dice la persona**, porque el dispositivo que muestra no puede saberlo. Si hay fotos sin mandar, sigue el aviso de que falta enviar.
+- **Librerías:** `qrcode-generator` para crear y `jsqr` para leer si el dispositivo no trae lector. Van dentro de la app, sin descargas aparte.
