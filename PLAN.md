@@ -1,6 +1,6 @@
 # Plan de Sacbé
 
-Estado: **aprobado por el coach el 30 de diciembre de 2026**. En construcción: parte 0.
+Estado: **aprobado por el coach el 30 de diciembre de 2026**. Partes 0 y 1 construidas; falta publicarla y probarla en la tableta.
 
 Este plan cubre la Fase 1 (scouting sin internet). Las Fases 2 y 3 solo aparecen donde una decisión de hoy las afecta.
 
@@ -33,7 +33,7 @@ Cada duda trae mi propuesta. Si contestas "OK a todo", sigo con las propuestas.
 - El manual (G304) no les pone nombre a las posiciones. Pide estar en el lado de tu alianza (columnas A, B, C en rojo; D, E, F en azul) y tocar la pared, sin estar en la LOADING ZONE ni tocar una FLOWER.
 - Propuesta: la pregunta `auto_posiciones` (rápida) se contesta **tocando los cuadros en un mapa del campo**. Sirve igual para todos los equipos y nadie tiene que aprenderse nombres.
 - El aviso sale cuando los dos solo pueden arrancar en el mismo cuadro del mismo color.
-- Antes de dibujarlo hay que ver las figuras 9-4 y 11-1 del manual; no pude leer las imágenes.
+- Dibujado con las figuras 9-2, 9-5 y 11-1 del manual TU15: 9 cuadros por alianza. A5 y F2 quedan fuera porque son la LOADING ZONE.
 
 **D2. Falta saber qué hay entre el motor y la llanta.** Los engranes o poleas cambian la velocidad, y la ficha no lo pregunta. Se pregunta sin usar la palabra "reducción", en detalle:
 - `chasis_transmision`: "¿Cómo se conecta el motor a la llanta?" → Directo / Con engranes, cadena o banda.

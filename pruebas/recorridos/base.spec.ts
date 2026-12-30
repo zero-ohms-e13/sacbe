@@ -1,16 +1,7 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test } from '@playwright/test'
+import { empezar } from './comun'
 
 test.beforeEach(({ page }) => page.clock.setFixedTime(new Date('2026-12-30T12:00:00-06:00')))
-
-async function empezar(page: Page) {
-  await page.goto('/')
-  await page.getByLabel('Número de equipo').fill('90001')
-  await page.getByLabel('Nombre del equipo').fill('Equipo de prueba')
-  await page.getByRole('radio', { name: 'Sí', exact: true }).click()
-  await page.getByRole('radio', { name: /Regional Yucatán/ }).click()
-  await page.getByRole('button', { name: 'Empezar' }).click()
-  await expect(page.getByRole('heading', { name: 'Faltan 16 días' })).toBeVisible()
-}
 
 test('sin conexión: busco un equipo, lo agrego, cierro, abro y todo sigue ahí', async ({ page, context }) => {
   await empezar(page)
@@ -144,15 +135,20 @@ test('no deja empezar con datos incompletos', async ({ page }) => {
 
 for (const [nombre, width, height, oscuro] of [
   ['celular', 390, 844, false], ['celular-oscuro', 390, 844, true],
-  ['tableta', 800, 1280, false], ['tableta-horizontal', 1280, 800, false],
+  ['celular-chico', 320, 640, false], ['celular-acostado', 844, 390, false],
+  ['tableta', 800, 1280, false], ['tableta-horizontal', 1280, 800, false], ['computadora', 1600, 900, false],
 ] as const) {
   test(`se ve bien en ${nombre}`, async ({ page }, info) => {
     await page.setViewportSize({ width, height })
     await page.emulateMedia({ colorScheme: oscuro ? 'dark' : 'light', reducedMotion: 'reduce' })
     const foto = async (n: string) => {
-      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
-      for (const b of await page.locator('main button, nav a').all()) {
-        expect((await b.boundingBox())!.height).toBeGreaterThanOrEqual(56)
+      // Nombra lo que se sale de la pantalla, si algo se sale.
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth ? []
+        : [...document.querySelectorAll('body *')].filter((e) => e.getBoundingClientRect().right > innerWidth + 1).map((e) => `${e.className} ${e.textContent}`.slice(0, 120)))).toEqual([])
+      for (const b of await page.locator('main button:not([data-termino]), nav a').filter({ visible: true }).all()) {
+        // En 320 px no caben 6 cuadros de 56 a lo ancho del mapa.
+        const minimo = width < 360 && (await b.getAttribute('data-cuadro')) !== null ? 44 : 56
+        expect((await b.boundingBox())!.height).toBeGreaterThanOrEqual(minimo)
       }
       await page.evaluate(() => document.fonts.ready)
       await page.screenshot({ path: info.outputPath(`${n}.png`) })
@@ -175,5 +171,17 @@ for (const [nombre, width, height, oscuro] of [
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
       await foto(n)
     }
+    await page.goto('/equipos/22571/ficha')
+    await page.getByRole('radio', { name: 'Mecanum' }).click()
+    await page.getByRole('radio', { name: 'Sí, confiable' }).click()
+    await foto('7-ficha')
+    await page.getByRole('checkbox', { name: 'A3, alianza roja' }).click()
+    await page.getByRole('checkbox', { name: 'F5, alianza azul' }).click()
+    await page.locator('[data-pregunta=auto_posiciones]').scrollIntoViewIfNeeded()
+    await foto('8-mapa')
+    const detalle = page.getByRole('button', { name: /Agregar detalle/ })
+    while (await detalle.count()) await detalle.first().click()
+    await page.getByRole('button', { name: 'Qué es Swerve' }).click()
+    await foto('9-globo')
   })
 }

@@ -3,6 +3,7 @@ import { temporadaApi } from '../juego/biobuzz'
 import type { BaseSacbe } from './bd'
 import type { EquipoCatalogo } from './catalogo'
 import { datosDeLogo } from './logos'
+import { autorDe } from './modo'
 import type { Ajustes } from './tipos'
 
 export type EquipoNuevo = Pick<EquipoCatalogo, 'numero' | 'nombre'> & Partial<EquipoCatalogo> & { pais?: string }
@@ -22,7 +23,7 @@ export async function agregarAlEvento(bd: BaseSacbe, ajustes: Ajustes, nuevo: Eq
       const llenos = Object.entries(campos).filter(([, v]) => v !== null)
       await bd.equipos.add({
         id: equipo_id, numero: nuevo.numero, ...campos, descripcion: null,
-        autor: 'Coach', dispositivo: ajustes.dispositivo, actualizado_at,
+        autor: autorDe(ajustes), dispositivo: ajustes.dispositivo, actualizado_at,
         horas: Object.fromEntries(llenos.map(([c]) => [c, actualizado_at])), historial: [],
       })
     }

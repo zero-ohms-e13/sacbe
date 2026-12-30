@@ -2,9 +2,13 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { Logo, Placa } from '../componentes/Placa'
+import { Contactos } from '../componentes/Contactos'
+import { ResumenFicha } from '../componentes/ResumenFicha'
 import { SubirLogo } from '../componentes/SubirLogo'
 import { bd } from '../datos/bd'
+import { leerFicha } from '../datos/fichas'
 import type { Ajustes } from '../datos/tipos'
+import { SinEquipo } from './SinEquipo'
 
 export function PerfilEquipo({ ajustes }: { ajustes: Ajustes }) {
   const numero = Number(useParams().numero)
@@ -13,17 +17,13 @@ export function PerfilEquipo({ ajustes }: { ajustes: Ajustes }) {
   const datos = useLiveQuery(async () => {
     const equipo = Number.isInteger(numero) ? await bd.equipos.where('numero').equals(numero).first() : undefined
     const propio = (await bd.espacios.get(ajustes.espacio_id))?.numero === numero
-    return { equipo, propio, enEvento: !!equipo && !!(await bd.evento_equipos.get([ajustes.evento_id, equipo.id])) }
-  }, [numero, ajustes.evento_id, ajustes.espacio_id])
+    const datos = equipo && (await leerFicha(bd, ajustes, equipo))?.datos
+    return { equipo, propio, datos: datos && Object.keys(datos).length > 0 ? datos : null, enEvento: !!equipo && !!(await bd.evento_equipos.get([ajustes.evento_id, equipo.id])) }
+  }, [numero, ajustes])
   if (!datos) return null
-  const { equipo, propio, enEvento } = datos
+  const { equipo, propio, enEvento, datos: respuestas } = datos
   if (!equipo) {
-    return (
-      <div className="contenido pt-6">
-        <h1 className="text-3xl">Ese equipo no está en tu lista</h1>
-        <Link to="/equipos/agregar" className="boton boton-principal mt-6">Agregar equipos</Link>
-      </div>
-    )
+    return <SinEquipo />
   }
 
   async function quitar() {
@@ -56,12 +56,26 @@ export function PerfilEquipo({ ajustes }: { ajustes: Ajustes }) {
             </div>
           ))}
         </dl>
-        <h2 className="mt-9 mb-3 text-2xl">Logo</h2>
-        <SubirLogo equipo={equipo} />
-        <h2 className="mt-9 text-2xl">{propio ? 'Ficha de nuestro robot' : 'Ficha'}</h2>
-        <p className="mt-2 text-lg">Sin preguntar todavía. La ficha llega en la siguiente parte de la app.</p>
+        <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3">
+          <h2 className="text-3xl">{propio ? 'Ficha de nuestro robot' : 'Ficha'}</h2>
+          <Link to={`/equipos/${equipo.numero}/ficha`} className="boton boton-principal flex-1 sm:flex-none">
+            {respuestas ? 'Seguir con la ficha' : 'Llenar ficha'}
+          </Link>
+        </div>
+        {respuestas ? <div className="mt-6"><ResumenFicha datos={respuestas} /></div> : <p className="mt-3 text-lg text-suave">Sin preguntar todavía.</p>}
 
-        {enEvento && !propio && (
+        <div className="mt-12 grid gap-10 md:grid-cols-2">
+          <section>
+            <h2 className="mb-3 text-2xl">Contacto y redes</h2>
+            <Contactos equipoId={equipo.id} />
+          </section>
+          <section>
+            <h2 className="mb-3 text-2xl">Logo</h2>
+            <SubirLogo equipo={equipo} />
+          </section>
+        </div>
+
+        {enEvento && !propio && ajustes.modo === 'coach' && (
           <div className="mt-12 border-t-2 border-borde pt-6">
             {confirmar ? (
               <>

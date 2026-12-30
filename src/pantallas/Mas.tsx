@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react'
+import { Modos } from '../componentes/Modos'
 import { Opciones } from '../componentes/Opciones'
 import { LogoFTC } from '../componentes/Placa'
 import { revisarAlmacen, tamano, type EstadoAlmacen } from '../datos/almacenamiento'
+import type { Ajustes } from '../datos/tipos'
 import { cambiarTema, useTema, type Tema } from '../tema'
 
 const temas: { valor: Tema; texto: string }[] = [
@@ -10,7 +12,7 @@ const temas: { valor: Tema; texto: string }[] = [
   { valor: 'oscuro', texto: 'Oscuro' },
 ]
 
-export function Mas() {
+export function Mas({ ajustes }: { ajustes: Ajustes }) {
   const tema = useTema()
   const [almacen, setAlmacen] = useState<EstadoAlmacen | null>()
   useEffect(() => {
@@ -21,7 +23,10 @@ export function Mas() {
     <div className="contenido pt-6">
       <h1 className="text-4xl">Más</h1>
 
-      <h2 className="mt-7 text-2xl">Pantalla</h2>
+      <h2 className="mt-7 mb-3 text-2xl">¿Quién usa este dispositivo?</h2>
+      <Modos ajustes={ajustes} />
+
+      <h2 className="mt-9 text-2xl">Pantalla</h2>
       <div className="mt-3 max-w-lg">
         <Opciones etiqueta="Pantalla" opciones={temas} valor={tema} alCambiar={cambiarTema} />
       </div>

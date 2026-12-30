@@ -155,4 +155,9 @@ export interface Ajustes {
   primera_temporada: boolean
   /** País donde busca primero, como `id` del catálogo. */
   pais: string
+  modo: 'coach' | 'scout'
+  /** Número de este scout. Nunca se guardan nombres. */
+  scout: number
+  /** El PIN no se guarda, solo su huella. Evita miradas; no es seguridad fuerte. */
+  pin: { sal: string; huella: string } | null
 }

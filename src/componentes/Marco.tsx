@@ -26,7 +26,7 @@ export function Marco() {
           {secciones.map((s) => (
             <li key={s.a}>
               <NavLink to={s.a} end={s.a === '/'}
-                className="flex min-h-16 flex-col items-center justify-center gap-0.5 border-t-4 border-transparent text-base text-suave aria-[current=page]:border-acento aria-[current=page]:font-semibold aria-[current=page]:text-titulo pc:flex-row pc:justify-start pc:gap-3 pc:border-t-0 pc:border-l-4 pc:px-5 pc:text-lg pc:hover:bg-fondo">
+                className="flex min-h-16 bajo:min-h-14 bajo:flex-row bajo:gap-2 flex-col items-center justify-center gap-0.5 border-t-4 border-transparent text-base text-suave aria-[current=page]:border-acento aria-[current=page]:font-semibold aria-[current=page]:text-titulo pc:flex-row pc:justify-start pc:gap-3 pc:border-t-0 pc:border-l-4 pc:px-5 pc:text-lg pc:hover:bg-fondo">
                 {s.icono}
                 {s.nombre}
               </NavLink>

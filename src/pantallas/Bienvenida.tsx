@@ -19,6 +19,7 @@ export function Bienvenida() {
   const [primera, setPrimera] = useState<boolean>()
   // undefined = no ha elegido; null = todavía no sabe
   const [evento, setEvento] = useState<EventoCatalogo | null>()
+  const [modo, setModo] = useState<'coach' | 'scout'>('coach')
   const [errores, setErrores] = useState<Record<string, string>>({})
   const [guardando, setGuardando] = useState(false)
 
@@ -36,6 +37,7 @@ export function Bienvenida() {
       primera_temporada: primera,
       pais: { id: pais, nombre: paises?.paises.find((p) => p.id === pais)?.nombre ?? 'México' },
       evento: elegido,
+      modo,
     })
     if (!r.success) {
       // Se muestra el primer error de cada campo.
@@ -113,6 +115,12 @@ export function Bienvenida() {
               className={`boton mt-2 w-full justify-start ${elegido === null ? 'boton-principal' : 'bg-superficie'}`}>
               {elegido === null && '✓ '}Todavía no sé
             </button>
+          </div>
+          <div>
+            <h2 className="mb-3 text-2xl">¿Quién usa este dispositivo?</h2>
+            <Opciones etiqueta="¿Quién usa este dispositivo?" valor={modo} alCambiar={setModo}
+              opciones={[{ valor: 'coach', texto: 'El coach' }, { valor: 'scout', texto: 'Los scouts' }]} />
+            <p className="mt-2 text-lg text-suave">Se puede cambiar después en Más.</p>
           </div>
           {error('general')}
           <button className="boton boton-principal min-h-16 w-full text-xl" disabled={guardando}>Empezar</button>

@@ -6,10 +6,14 @@ export const esquemaCampo = z
   .object({
     id: z.string(),
     pregunta: z.string(),
-    tipo: z.enum(['opcion', 'varias', 'numero', 'texto_largo', 'si_no']),
+    tipo: z.enum(['opcion', 'varias', 'numero', 'texto_largo', 'si_no', 'mapa']),
     nivel: z.enum(['rapida', 'completa']),
     origen: z.enum(['pedido', 'agregado']),
     opciones: z.array(z.string()).optional(),
+    /** Opción que no se puede combinar con otras, como "Nada". */
+    exclusiva: z.string().optional(),
+    /** Número largo: se escribe en vez de contar con botones. */
+    teclado: z.boolean().optional(),
     unidades: z.array(z.string()).optional(),
     guardar_en: z.string().optional(),
     min: z.number().optional(),
@@ -24,6 +28,7 @@ export const esquemaCampo = z
 export const esquemaFicha = z.object({
   version: z.string(),
   grupos: z.array(z.object({ id: z.string(), titulo: z.string(), campos: z.array(esquemaCampo) })),
+  terminos: z.array(z.object({ formas: z.array(z.string()).min(1), explicacion: z.string() })),
 })
 
 export const esquemaPuntuacion = z.object({
@@ -39,4 +44,5 @@ export const esquemaPuntuacion = z.object({
 })
 
 export type Campo = z.infer<typeof esquemaCampo>
+export type Termino = z.infer<typeof esquemaFicha>['terminos'][number]
 export type Ficha = z.infer<typeof esquemaFicha>

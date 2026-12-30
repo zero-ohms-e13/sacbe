@@ -20,6 +20,16 @@ Las decisiones acordadas con el coach (D1 a D15) están en [PLAN.md](PLAN.md). A
 - **Los logos de equipos son los que cada equipo subió a FIRST.** Se muestran sobre blanco y sin recortar.
 - **El logo de FTC sí se usa**, a petición del coach; cambia la indicación original. La política de FIRST lo permite a un equipo registrado, sin modificarlo y junto a su nombre y número. Va en la bienvenida, el Inicio y "Acerca de", siempre junto al equipo. No va en el ícono, porque ahí iría solo y modificado.
 - **Diseño:** el camino de piedras es el sacbé. Cada piedra es un día que falta o un equipo; no es adorno. Las esquinas cortadas usan `corner-shape`; en navegadores sin soporte se ven redondeadas.
+- **El logo de FTC usa la versión oficial transparente para fondos oscuros** ("full-color reverse") sobre el vino, y la normal sobre fondos claros. Así no lleva recuadro blanco y no se modifica.
 - **Equipos de todo el mundo, separados por país.** México sale primero y viene incluido. Los demás se bajan al elegirlos (Estados Unidos pesa cerca de 500 KB) y después funcionan sin internet.
 - **Los logos de otros países son enlaces** y necesitan internet. FTCScout no permite guardarlos desde el navegador, e incluir los de 26 mil equipos haría pesada la app.
 - **Los logos se agregan a mano desde el perfil** y tienen prioridad sobre el público. Por ahora quedan en el dispositivo; compartirlos con otros equipos llega con el directorio (Fase 2).
+
+## 30 de diciembre de 2026: parte 1, ficha de scouting
+
+- **Nuestro robot tiene una sola ficha**, guardada en el Ensayo. Los demás equipos tienen una por evento, para que lo practicado no se mezcle con lo real.
+- **Las preguntas de detalle salen después de las rápidas** de su tema, para que abrir "Agregar detalle" no mueva lo que ya se veía.
+- **Tocar otra vez una respuesta la quita** y vuelve a "Sin preguntar". "Nada" y "Ninguno" no se combinan con otras opciones.
+- **Un número mal escrito no se guarda**, ni se queda el anterior como si fuera bueno.
+- **En contactos no se ofrece WhatsApp**, porque suele ser el teléfono personal de alguien. Solo se abren enlaces web o de correo.
+- **En computadora el menú va a la izquierda.** En tableta y celular va abajo, al alcance del pulgar.

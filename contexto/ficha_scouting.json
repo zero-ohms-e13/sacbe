@@ -1,5 +1,5 @@
 {
- "version": "biobuzz-2026-27.v1",
+ "version": "biobuzz-2026-27.v2",
  "definiciones": {
   "ciclo": "Una tanda de hasta 4 pelotas lanzadas. Se cuenta por tanda, no por pelota ni por acierto.",
   "sin_dato": "Un campo vacío es \"no se preguntó\". Es distinto de \"No\"."
@@ -86,7 +86,7 @@
      ],
      "guardar_en": "m/s",
      "min": 0,
-     "ayuda": "Si no la saben, anota las RPM del motor y el diámetro de llanta."
+     "ayuda": "Si no la saben, llena las preguntas que siguen y la app la calcula."
     },
     {
      "id": "chasis_rpm",
@@ -94,7 +94,46 @@
      "tipo": "numero",
      "nivel": "completa",
      "origen": "agregado",
-     "min": 0
+     "min": 0,
+     "teclado": true,
+     "ayuda": "Es el número que viene en la etiqueta del motor."
+    },
+    {
+     "id": "chasis_transmision",
+     "pregunta": "¿Cómo se conecta el motor a la llanta?",
+     "tipo": "opcion",
+     "nivel": "completa",
+     "origen": "agregado",
+     "opciones": [
+      "Directo",
+      "Con engranes, cadena o banda"
+     ]
+    },
+    {
+     "id": "dientes_motor",
+     "pregunta": "¿Cuántos dientes tiene la pieza del lado del motor?",
+     "tipo": "numero",
+     "nivel": "completa",
+     "origen": "agregado",
+     "min": 1,
+     "teclado": true,
+     "mostrar_si": {
+      "campo": "chasis_transmision",
+      "distinto_de": "Directo"
+     }
+    },
+    {
+     "id": "dientes_llanta",
+     "pregunta": "¿Cuántos dientes tiene la pieza del lado de la llanta?",
+     "tipo": "numero",
+     "nivel": "completa",
+     "origen": "agregado",
+     "min": 1,
+     "teclado": true,
+     "mostrar_si": {
+      "campo": "chasis_transmision",
+      "distinto_de": "Directo"
+     }
     },
     {
      "id": "llanta_diametro_mm",
@@ -161,7 +200,8 @@
       "Vibración / luces de aviso",
       "Nada todavía",
       "Otro"
-     ]
+     ],
+     "exclusiva": "Nada todavía"
     },
     {
      "id": "ayudas_driver_detalle",
@@ -365,7 +405,11 @@
       "Recoge y vuelve a lanzar",
       "Logra 1 TIP",
       "Logra 2 o más TIPS"
-     ]
+     ],
+     "mostrar_si": {
+      "campo": "tiene_auto",
+      "distinto_de": "No"
+     }
     },
     {
      "id": "auto_lados",
@@ -377,7 +421,23 @@
       "Alianza roja",
       "Alianza azul",
       "Varias posiciones"
-     ]
+     ],
+     "mostrar_si": {
+      "campo": "tiene_auto",
+      "distinto_de": "No"
+     }
+    },
+    {
+     "id": "auto_posiciones",
+     "pregunta": "¿Dónde puede empezar el robot?",
+     "tipo": "mapa",
+     "nivel": "rapida",
+     "origen": "agregado",
+     "ayuda": "Toca el cuadro donde queda la mayor parte del robot. Puedes marcar varios.",
+     "mostrar_si": {
+      "campo": "tiene_auto",
+      "distinto_de": "No"
+     }
     },
     {
      "id": "auto_adaptar",
@@ -390,7 +450,11 @@
       "Fácil: cambian valores y suben código",
       "Difícil: hay que reprogramar",
       "No pueden"
-     ]
+     ],
+     "mostrar_si": {
+      "campo": "tiene_auto",
+      "distinto_de": "No"
+     }
     },
     {
      "id": "auto_adaptar_detalle",
@@ -404,7 +468,11 @@
       "Ruta",
       "Número de ciclos",
       "Dónde hacen PARK"
-     ]
+     ],
+     "mostrar_si": {
+      "campo": "auto_adaptar",
+      "distinto_de": "No pueden"
+     }
     },
     {
      "id": "localizacion",
@@ -418,7 +486,8 @@
       "IMU",
       "Encoders de las llantas",
       "Solo tiempo"
-     ]
+     ],
+     "exclusiva": "Solo tiempo"
     }
    ]
   },
@@ -476,7 +545,8 @@
       "Se acaba la batería",
       "Nada",
       "Otro"
-     ]
+     ],
+     "exclusiva": "Nada"
     },
     {
      "id": "ciclos_complicaciones_detalle",
@@ -566,7 +636,8 @@
       "Electrónica",
       "Conexión",
       "Ninguno"
-     ]
+     ],
+     "exclusiva": "Ninguno"
     },
     {
      "id": "refacciones",
@@ -731,5 +802,236 @@
     "tipo": "texto_largo"
    }
   ]
- }
+ },
+ "terminos": [
+  {
+   "formas": [
+    "Starter kit"
+   ],
+   "explicacion": "Un paquete de piezas para empezar. Trae instrucciones para armar un robot sencillo."
+  },
+  {
+   "formas": [
+    "Custom"
+   ],
+   "explicacion": "Lo diseñaron ellos, en vez de comprarlo ya hecho."
+  },
+  {
+   "formas": [
+    "Mecanum"
+   ],
+   "explicacion": "Llantas con rodillos en diagonal. El robot puede ir de lado sin girar."
+  },
+  {
+   "formas": [
+    "Tank"
+   ],
+   "explicacion": "Llantas normales. Avanza, retrocede y gira como un tanque, pero no puede ir de lado."
+  },
+  {
+   "formas": [
+    "X-drive"
+   ],
+   "explicacion": "Cuatro llantas en diagonal, una en cada esquina. El robot se mueve hacia cualquier lado."
+  },
+  {
+   "formas": [
+    "Swerve"
+   ],
+   "explicacion": "Cada llanta puede apuntar a otra dirección. El robot se mueve hacia cualquier lado y agarra bien el piso."
+  },
+  {
+   "formas": [
+    "H-drive"
+   ],
+   "explicacion": "Llantas normales y una extra en medio, puesta de lado. Esa lo mueve a los costados."
+  },
+  {
+   "formas": [
+    "RPM"
+   ],
+   "explicacion": "Vueltas por minuto. Un motor de 312 RPM da 312 vueltas en un minuto."
+  },
+  {
+   "formas": [
+    "Intake"
+   ],
+   "explicacion": "La parte del robot que recoge las pelotas."
+  },
+  {
+   "formas": [
+    "Transfer"
+   ],
+   "explicacion": "La parte que lleva las pelotas desde donde se recogen hasta donde se lanzan."
+  },
+  {
+   "formas": [
+    "Shooter"
+   ],
+   "explicacion": "La parte del robot que lanza las pelotas."
+  },
+  {
+   "formas": [
+    "Flywheel"
+   ],
+   "explicacion": "Una rueda que gira muy rápido y avienta la pelota cuando la toca."
+  },
+  {
+   "formas": [
+    "Puncher"
+   ],
+   "explicacion": "Un resorte que se jala, se suelta y golpea la pelota para lanzarla."
+  },
+  {
+   "formas": [
+    "Hood"
+   ],
+   "explicacion": "La pieza curva por donde sale la pelota. Cambia qué tan alto va el tiro."
+  },
+  {
+   "formas": [
+    "Torreta"
+   ],
+   "explicacion": "Una base que gira el shooter sin mover todo el robot."
+  },
+  {
+   "formas": [
+    "Auto-aim"
+   ],
+   "explicacion": "El robot apunta solo, sin que lo haga el driver."
+  },
+  {
+   "formas": [
+    "Field-centric"
+   ],
+   "explicacion": "Al empujar la palanca hacia adelante, el robot se aleja del driver aunque esté volteado hacia otro lado."
+  },
+  {
+   "formas": [
+    "Macros",
+    "Macro"
+   ],
+   "explicacion": "Un botón que hace varios pasos seguidos. Ejemplo: apuntar, prender el shooter y lanzar."
+  },
+  {
+   "formas": [
+    "Auto-park"
+   ],
+   "explicacion": "El robot se estaciona solo al apretar un botón."
+  },
+  {
+   "formas": [
+    "Odometría"
+   ],
+   "explicacion": "Rueditas con sensores que miden cuánto se movió el robot, para saber dónde está."
+  },
+  {
+   "formas": [
+    "AprilTags",
+    "AprilTag"
+   ],
+   "explicacion": "Cuadros en blanco y negro, parecidos a un QR. La cámara los ve y el robot calcula dónde está."
+  },
+  {
+   "formas": [
+    "IMU"
+   ],
+   "explicacion": "Un sensor que dice hacia dónde está volteado el robot."
+  },
+  {
+   "formas": [
+    "Encoders",
+    "Encoder"
+   ],
+   "explicacion": "Un sensor que cuenta cuánto giró un motor o una llanta."
+  },
+  {
+   "formas": [
+    "Autónomo"
+   ],
+   "explicacion": "Los primeros 30 segundos del partido. El robot se mueve solo, sin controles."
+  },
+  {
+   "formas": [
+    "TeleOp"
+   ],
+   "explicacion": "Los 2 minutos en que los drivers manejan el robot."
+  },
+  {
+   "formas": [
+    "Drivers",
+    "Driver"
+   ],
+   "explicacion": "Quien maneja el robot con el control durante el partido."
+  },
+  {
+   "formas": [
+    "Human player"
+   ],
+   "explicacion": "La persona del equipo que mete pelotas al campo desde afuera."
+  },
+  {
+   "formas": [
+    "Ciclos",
+    "Ciclo"
+   ],
+   "explicacion": "Una tanda de hasta 4 pelotas lanzadas. Cuenta aunque alguna falle."
+  },
+  {
+   "formas": [
+    "POLLEN"
+   ],
+   "explicacion": "Las pelotas chicas y amarillas."
+  },
+  {
+   "formas": [
+    "NECTAR"
+   ],
+   "explicacion": "Las pelotas grandes, del color de la alianza."
+  },
+  {
+   "formas": [
+    "HIVE"
+   ],
+   "explicacion": "La estructura del centro. Se le lanzan pelotas hasta que se voltea."
+  },
+  {
+   "formas": [
+    "TIPS",
+    "TIP"
+   ],
+   "explicacion": "Cuando la HIVE se voltea por el peso de las pelotas. Vale 20 puntos para la alianza."
+  },
+  {
+   "formas": [
+    "FLOWERS",
+    "FLOWER"
+   ],
+   "explicacion": "Los 4 tubos en las paredes del campo. Se les meten pelotas en el último minuto."
+  },
+  {
+   "formas": [
+    "GARDEN"
+   ],
+   "explicacion": "La franja pegada a una esquina del campo. Cada pelota que quede ahí al final vale 1 punto."
+  },
+  {
+   "formas": [
+    "LOADING ZONE"
+   ],
+   "explicacion": "La zona marcada con cinta junto a la pared, donde la alianza mete pelotas al campo."
+  },
+  {
+   "formas": [
+    "LEAVE"
+   ],
+   "explicacion": "El robot se separa de la pared durante el autónomo. Vale 3 puntos."
+  },
+  {
+   "formas": [
+    "PARK"
+   ],
+   "explicacion": "El robot termina estacionado en la LOADING ZONE de su alianza. Vale 5 puntos."
+  }
+ ]
 }

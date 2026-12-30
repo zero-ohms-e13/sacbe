@@ -2,7 +2,7 @@
 
 App de scouting y directorio de equipos de FTC, hecha por Zero-Ohms Robotics (FTC 39538). Funciona sin internet y se instala como app en Android.
 
-**Estado:** en construcción. Ya se puede instalar, elegir tu equipo y tu regional, y armar la lista de equipos del evento sin internet. El plan completo está en [PLAN.md](PLAN.md).
+**Estado:** en construcción. Ya se puede armar la lista de equipos del evento, llenar la ficha de cada robot y usar los modos Coach y Scout, todo sin internet. Faltan cámara, puntajes, partidos, pasar datos y comparar. El plan completo está en [PLAN.md](PLAN.md).
 
 ## Instalar en la computadora
 
@@ -43,6 +43,16 @@ Vercel publica la rama `master` cada vez que se sube código. La dirección debe
 5. Pon modo avión, ciérrala y ábrela otra vez. Todo debe seguir ahí.
 
 Cuando hay una versión nueva, la app avisa y tú decides cuándo actualizar.
+
+## Modos y PIN
+
+- **Coach** ve todo. **Scout** solo captura; sus datos se guardan como "Scout 1", nunca con nombres.
+- El PIN de 4 números evita miradas en un dispositivo compartido. **No es seguridad fuerte** y no cifra los datos.
+- Si se olvida, se borran solo las estrellas, notas y alianzas del coach. El scouting se queda.
+
+## Traer equipos de un archivo
+
+Un CSV con las columnas `numero,nombre,escuela,ciudad`. Acepta comas o punto y coma, y los acentos de Excel.
 
 ## Privacidad
 

@@ -1,6 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
+import { ImportarCsv } from '../componentes/ImportarCsv'
 import { Logo, Placa } from '../componentes/Placa'
 import { SelectorPais } from '../componentes/SelectorPais'
 import { usarCatalogo, usarPaises } from '../componentes/usarCatalogo'
@@ -73,15 +74,15 @@ export function AgregarEquipos({ ajustes }: { ajustes: Ajustes }) {
 
       <ul className="grid gap-x-8 md:grid-cols-2">
         {encontrados.slice(0, MAXIMO).map((e) => (
-          <li key={e.numero} className="flex min-h-20 items-center gap-3 border-b-2 border-borde py-2">
+          <li key={e.numero} className="flex min-h-20 flex-wrap items-center justify-end gap-3 border-b-2 border-borde py-2">
             <Placa numero={e.numero} />
-            <span className="min-w-0 flex-1">
+            <span className="min-w-24 flex-1">
               <span className="block text-lg leading-tight font-semibold break-words">{e.nombre}</span>
               <span className="block text-base text-suave">{[e.ciudad, e.estado].filter(Boolean).join(', ')}</span>
             </span>
             <Logo ruta={e.logo} nombre={e.nombre} />
             {dentro.has(e.numero) ? (
-              <span className="px-2 text-lg font-semibold">✓ Listo</span>
+              <span className="text-lg font-semibold whitespace-nowrap">✓ Listo</span>
             ) : (
               <button className="boton bg-superficie px-3" onClick={() => void agregar(e)} aria-label={`Agregar ${e.numero} ${e.nombre}`}>
                 Agregar
@@ -104,6 +105,8 @@ export function AgregarEquipos({ ajustes }: { ajustes: Ajustes }) {
           <button className="boton boton-principal mt-4 w-full">Agregar {numero}</button>
         </form>
       ))}
+
+      {!texto.trim() && <ImportarCsv ajustes={ajustes} propio={propio} />}
 
       <Link to="/equipos" className="boton mt-8 w-full bg-superficie">
         Ver la lista{dentro.size > 0 && ` (${dentro.size})`}

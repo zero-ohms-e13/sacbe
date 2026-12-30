@@ -1,12 +1,14 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { Navigate, Route, Routes } from 'react-router'
 import { AvisoVersion } from './componentes/AvisoVersion'
+import { ProveedorGlobo } from './componentes/Globo'
 import { Marco } from './componentes/Marco'
 import { bd } from './datos/bd'
 import { AgregarEquipos } from './pantallas/AgregarEquipos'
 import { AgregarEvento } from './pantallas/AgregarEvento'
 import { Bienvenida } from './pantallas/Bienvenida'
 import { Equipos } from './pantallas/Equipos'
+import { Ficha } from './pantallas/Ficha'
 import { Inicio } from './pantallas/Inicio'
 import { Mas } from './pantallas/Mas'
 import { PerfilEquipo } from './pantallas/PerfilEquipo'
@@ -23,19 +25,20 @@ export function App() {
       {ajustes === null ? (
         <Bienvenida />
       ) : (
-        <Routes>
+        <ProveedorGlobo><Routes>
           <Route element={<Marco />}>
             <Route index element={<Inicio ajustes={ajustes} />} />
             <Route path="equipos" element={<Equipos ajustes={ajustes} />} />
             <Route path="equipos/agregar" element={<AgregarEquipos ajustes={ajustes} />} />
             <Route path="equipos/:numero" element={<PerfilEquipo ajustes={ajustes} />} />
+            <Route path="equipos/:numero/ficha" element={<Ficha ajustes={ajustes} />} />
             <Route path="eventos/agregar" element={<AgregarEvento ajustes={ajustes} />} />
             <Route path="camara" element={<Proximamente titulo="Cámara" texto="Aquí vas a tomar fotos y videos cortos de los robots." />} />
             <Route path="partidos" element={<Proximamente titulo="Partidos" texto="Aquí vas a apuntar con botones lo que hace un robot en cada partido." />} />
-            <Route path="mas" element={<Mas />} />
+            <Route path="mas" element={<Mas ajustes={ajustes} />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Route>
-        </Routes>
+        </Routes></ProveedorGlobo>
       )}
     </>
   )

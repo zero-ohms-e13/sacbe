@@ -4,6 +4,7 @@ import { idFijo } from '../logica/ids'
 import type { BaseSacbe } from './bd'
 import { esquemaEvento, type EventoCatalogo } from './catalogo'
 import { datosDeLogo } from './logos'
+import { autorDe } from './modo'
 import type { Ajustes, Evento } from './tipos'
 
 export const esquemaInicio = z.object({
@@ -18,11 +19,14 @@ export const esquemaInicio = z.object({
   estado: z.string().nullish(),
   anio_rookie: z.number().nullish(),
   logo: z.string().nullish(),
+  modo: z.enum(['coach', 'scout']).default('coach'),
   pais: z.object({ id: z.string(), nombre: z.string() }),
   /** El regional al que van; null si todavía no saben. */
   evento: esquemaEvento.nullable(),
 })
-export type Inicio = z.infer<typeof esquemaInicio>
+export type Inicio = z.input<typeof esquemaInicio>
+
+export const idEnsayo = (numero: number) => idFijo(`evento:${numero}:ensayo`)
 
 async function eventoNuevo(numero: number, espacio_id: string, e: EventoCatalogo): Promise<Evento> {
   return {
@@ -45,13 +49,13 @@ export async function agregarEvento(bd: BaseSacbe, ajustes: Ajustes, entrada: Ev
 
 /** Deja lista la app para un equipo: su espacio, su propio equipo y los eventos. */
 export async function iniciar(bd: BaseSacbe, entrada: Inicio, ahora = new Date()) {
-  const { numero, nombre, primera_temporada, evento, logo, pais, ...resto } = esquemaInicio.parse(entrada)
+  const { numero, nombre, primera_temporada, evento, logo, pais, modo, ...resto } = esquemaInicio.parse(entrada)
   // Los ids se calculan antes de abrir la transacción: IndexedDB la cierra si espera otra cosa.
   const espacio_id = await idFijo(`espacio:${numero}`)
   const equipo_id = await idFijo(`equipo:${numero}`)
   // El Ensayo sirve para practicar con la app sin tocar los datos del regional.
   const eventos: Evento[] = [{
-    id: await idFijo(`evento:${numero}:ensayo`), espacio_id, nombre: 'Ensayo', temporada,
+    id: await idEnsayo(numero), espacio_id, nombre: 'Ensayo', temporada,
     codigo_first: null, inicio: null, fin: null, sede: null,
   }]
   if (evento) eventos.push(await eventoNuevo(numero, espacio_id, evento))
@@ -66,11 +70,11 @@ export async function iniciar(bd: BaseSacbe, entrada: Inicio, ahora = new Date()
       id: equipo_id, numero, nombre,
       escuela: resto.escuela ?? null, ciudad: resto.ciudad ?? null, estado: resto.estado ?? null,
       pais: pais.nombre, anio_rookie: resto.anio_rookie ?? null, descripcion: null, ...logos,
-      autor: 'Coach', dispositivo, actualizado_at,
+      autor: autorDe({ modo, scout: 1 }), dispositivo, actualizado_at,
       horas: { nombre: actualizado_at }, historial: [],
     })
     await bd.eventos.bulkAdd(eventos)
     await bd.evento_equipos.bulkAdd(eventos.map((e) => ({ evento_id: e.id, equipo_id })))
-    await bd.ajustes.add({ id: 'este', espacio_id, evento_id: eventos[0]!.id, dispositivo, primera_temporada, pais: pais.id })
+    await bd.ajustes.add({ id: 'este', espacio_id, evento_id: eventos[0]!.id, dispositivo, primera_temporada, pais: pais.id, modo, scout: 1, pin: null })
   })
 }

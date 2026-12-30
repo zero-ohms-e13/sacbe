@@ -1,0 +1,133 @@
+import { expect, test, type Page } from '@playwright/test'
+import { empezar } from './comun'
+
+test.beforeEach(({ page }) => page.clock.setFixedTime(new Date('2026-12-30T12:00:00-06:00')))
+
+async function conEquipo(page: Page) {
+  await empezar(page)
+  await page.goto('/equipos/agregar')
+  await page.getByLabel('Número, nombre o ciudad').fill('90002')
+  await page.getByLabel('Nombre del equipo').fill('Rival inventado')
+  await page.getByRole('button', { name: 'Agregar 90002' }).click()
+  await expect(page.getByText('quedó en la lista')).toBeVisible()
+}
+
+test('lleno la ficha sin conexión, cierro, abro y todo sigue ahí', async ({ page, context }) => {
+  await conEquipo(page)
+  await page.evaluate(() => navigator.serviceWorker.ready)
+  await context.setOffline(true)
+  await page.goto('/equipos/90002')
+  await expect(page.getByText('Sin preguntar todavía.')).toBeVisible()
+  await page.getByRole('link', { name: 'Llenar ficha' }).click()
+  await expect(page.getByText('0 de 18')).toBeVisible()
+  await page.getByRole('radio', { name: 'Otro' }).first().click()
+  await page.getByLabel('¿Cuál otro?').fill('Oruga')
+  await page.locator('[data-pregunta=capacidad]').getByRole('radio', { name: '0' }).click()
+  const ciclos = page.locator('[data-pregunta=ciclos_partido]')
+  for (let i = 0; i < 3; i++) await ciclos.getByRole('button', { name: 'Uno más' }).click()
+  await expect(ciclos.getByRole('textbox')).toHaveValue('3')
+  await page.locator('[data-pregunta=estrategia]').getByRole('textbox').fill('Muchos TIPS')
+
+  await expect(page.locator('[data-pregunta=auto_posiciones]')).toHaveCount(0)
+  await page.getByRole('radio', { name: 'En pruebas' }).click()
+  await page.getByRole('checkbox', { name: 'A3, alianza roja' }).click()
+  await expect(page.getByRole('checkbox', { name: /^A5/ })).toHaveCount(0) // zona de carga
+  await expect(page.getByText('6 de 23')).toBeVisible()
+  await page.close()
+
+  const otra = await context.newPage()
+  await otra.goto('/equipos/90002')
+  for (const t of ['Otro: Oruga', 'Roja: A3', 'Muchos TIPS', 'En pruebas']) await expect(otra.getByText(t, { exact: true })).toBeVisible()
+  await expect(otra.getByText('Sin preguntar', { exact: true })).toHaveCount(17)
+  await otra.goto('/equipos')
+  await expect(otra.getByText('1 con ficha · 0 pendientes')).toBeVisible()
+})
+
+test('unidades, velocidad teórica y números mal escritos', async ({ page }) => {
+  await conEquipo(page)
+  await page.goto('/equipos/90002/ficha')
+  await page.locator('#robot').getByRole('button', { name: /Agregar detalle/ }).click()
+  const de = (id: string) => page.locator(`[data-pregunta=${id}]`)
+  await de('chasis_velocidad').getByRole('textbox').fill('10')
+  await de('chasis_velocidad').getByRole('radio', { name: 'ft/s' }).click()
+  await de('chasis_rpm').getByRole('textbox').fill('312')
+  await de('llanta_diametro_mm').getByRole('textbox').fill('104')
+  await expect(de('dientes_motor')).toHaveCount(0)
+  await de('chasis_transmision').getByRole('radio', { name: 'Directo' }).click()
+  await expect(de('chasis_transmision').getByRole('radio', { name: 'Directo' })).toBeChecked() // ya se guardó
+  await expect(de('dientes_motor')).toHaveCount(0)
+  await page.goto('/equipos/90002')
+  await expect(page.getByText('3.05 m/s')).toBeVisible()
+  await expect(page.getByText('1.70 m/s')).toBeVisible()
+  await page.goto('/equipos/90002/ficha')
+  await page.locator('#robot').getByRole('button', { name: /Agregar detalle/ }).click()
+  await de('chasis_rpm').getByRole('textbox').fill('31x')
+  await expect(de('chasis_rpm').getByText('Escribe solo el número.')).toBeVisible()
+})
+
+test('los términos se explican al tocarlos, con "?" y al dejar presionado', async ({ page }) => {
+  await conEquipo(page)
+  await page.goto('/equipos/90002/ficha')
+  const globo = page.locator('[data-globo]')
+  await page.getByRole('button', { name: 'intake: qué significa' }).click()
+  await expect(globo).toContainText('recoge las pelotas')
+  await page.keyboard.press('Escape')
+  await expect(globo).toHaveCount(0)
+  await page.getByRole('button', { name: 'Qué es Swerve' }).click()
+  await expect(globo).toContainText('Cada llanta')
+  await page.getByRole('heading', { level: 1 }).click()
+  await expect(globo).toHaveCount(0)
+
+  const mecanum = page.getByRole('radio', { name: 'Mecanum' })
+  await mecanum.click({ delay: 700 })
+  await expect(globo).toContainText('rodillos')
+  await expect(mecanum).not.toBeChecked()
+  await mecanum.click()
+  await expect(mecanum).toBeChecked()
+  await mecanum.click()
+  await expect(mecanum).not.toBeChecked()
+})
+
+test('modo Scout, PIN y PIN olvidado', async ({ page }) => {
+  await conEquipo(page)
+  await page.goto('/mas')
+  await page.getByRole('button', { name: 'Cambiar a Scout' }).click()
+  await page.getByLabel(/Crea un PIN/).fill('4321')
+  await page.getByRole('button', { name: 'Crear PIN' }).click()
+  await page.getByRole('radio', { name: '3', exact: true }).click()
+  await expect(page.getByText('Modo Scout 3.')).toBeVisible()
+  await page.goto('/equipos/90002')
+  await expect(page.getByRole('link', { name: 'Llenar ficha' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Quitar del evento' })).toHaveCount(0)
+  await page.goto('/equipos/90002/ficha')
+  await expect(page.getByText('Anota: Scout 3')).toBeVisible()
+
+  await page.goto('/mas')
+  await page.getByRole('button', { name: 'Entrar como Coach' }).click()
+  await page.getByLabel('PIN del coach').fill('1111')
+  await page.getByRole('button', { name: 'Entrar', exact: true }).click()
+  await expect(page.getByText('Ese no es el PIN.')).toBeVisible()
+  await page.getByRole('button', { name: 'Olvidé mi PIN' }).click()
+  await page.getByLabel('Escribe BORRAR').fill('borrar')
+  await page.getByRole('button', { name: 'Borrar' }).click()
+  await expect(page.getByText('Modo Coach.')).toBeVisible()
+  await page.goto('/equipos')
+  await expect(page.getByRole('heading', { name: '1 equipo' })).toBeVisible()
+})
+
+test('traigo equipos de un CSV y guardo un contacto', async ({ page }) => {
+  await conEquipo(page)
+  await page.getByLabel('Archivo CSV').setInputFiles({
+    name: 'lista.csv', mimeType: 'text/csv',
+    buffer: Buffer.from('numero;nombre;escuela;ciudad\n90002;Repetido;;\n90003;Jaguares;Prepa 1;M\xe9rida\n;Sin numero;;\n90001;Nosotros;;', 'latin1'),
+  })
+  await expect(page.getByText('Se agregaron 1. 1 ya estaba. Revisa el renglón 4')).toBeVisible()
+  await page.goto('/equipos/90003')
+  await expect(page.getByText('Mérida')).toBeVisible()
+  await page.getByRole('button', { name: 'Agregar contacto' }).click()
+  await page.getByLabel('Cuenta o dirección').fill('@jaguares')
+  await page.getByRole('button', { name: 'Guardar' }).click()
+  await expect(page.getByRole('link', { name: '@jaguares' })).toHaveAttribute('href', 'https://www.instagram.com/jaguares')
+  await page.getByRole('button', { name: 'Quitar @jaguares' }).click()
+  await expect(page.getByText('Sin contacto todavía.')).toBeVisible()
+})

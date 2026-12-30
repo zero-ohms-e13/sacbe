@@ -8,6 +8,13 @@
   }
 }
 
+/* Celular acostado: casi no hay alto, así que las barras se hacen chicas. */
+@custom-variant bajo {
+  @media (height < 30rem) and (width >= 30rem) {
+    @slot;
+  }
+}
+
 @theme inline {
   --font-titulo: 'Chakra Petch', sans-serif;
   --font-sans: 'IBM Plex Sans', sans-serif;
