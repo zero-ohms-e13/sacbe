@@ -84,11 +84,15 @@ export interface PartidoVisto { partido: Partido; observaciones: Observacion[] }
 
 /** Los partidos del evento donde alguien observó a ese robot, con la observación principal primero. */
 export async function vistosDe(bd: BaseSacbe, ajustes: Ajustes, equipo_id: string): Promise<PartidoVisto[]> {
-  const grupos = Map.groupBy(await bd.observaciones.where('equipo_id').equals(equipo_id).toArray(), (o) => o.partido_id)
-  const partidos = await bd.partidos.bulkGet([...grupos.keys()])
+  const partidos = await bd.partidos.where('evento_id').equals(ajustes.evento_id).toArray()
+  return agruparVistos(partidos, await bd.observaciones.where('equipo_id').equals(equipo_id).toArray())
+}
+
+/** Junta las observaciones de un equipo por partido; la principal va primero. */
+export function agruparVistos(partidos: Partido[], observaciones: Observacion[]): PartidoVisto[] {
+  const grupos = Map.groupBy(observaciones, (o) => o.partido_id)
   return partidos
-    .filter((p) => p !== undefined && p.evento_id === ajustes.evento_id)
-    .map((p) => ({ partido: p!, observaciones: ordenarObservaciones(grupos.get(p!.id)!.filter((o) => Object.keys(o.datos).length > 0)) }))
+    .map((partido) => ({ partido, observaciones: ordenarObservaciones((grupos.get(partido.id) ?? []).filter((o) => Object.keys(o.datos).length > 0)) }))
     .filter((v) => v.observaciones.length > 0)
     .sort((a, b) => compararPartidos(a.partido, b.partido))
 }

@@ -38,7 +38,8 @@ test('lleno la ficha sin conexión, cierro, abro y todo sigue ahí', async ({ pa
   const otra = await context.newPage()
   await otra.goto('/equipos/90002')
   for (const t of ['Otro: Oruga', 'Roja: A3', 'Muchos TIPS', 'En pruebas']) await expect(otra.getByText(t, { exact: true })).toBeVisible()
-  await expect(otra.getByText('Sin preguntar', { exact: true })).toHaveCount(17)
+  // 17 de la ficha y 6 de "Lo dicho y lo visto".
+  await expect(otra.getByText('Sin preguntar', { exact: true })).toHaveCount(23)
   await otra.goto('/equipos')
   await expect(otra.getByText('1 con ficha · 0 pendientes')).toBeVisible()
 })

@@ -9,6 +9,7 @@ export async function faltaRespaldo(bd: BaseSacbe, ajustes: Ajustes): Promise<bo
     bd.puntajes.filter((p) => p.actualizado_at > desde).count(),
     bd.observaciones.filter((o) => o.actualizado_at > desde).count(),
     bd.medios.filter((m) => m.creado_at > desde).count(),
+    ajustes.modo === 'coach' ? bd.valoraciones.filter((v) => v.actualizado_at > desde).count() : 0,
   ])
   return nuevos.some((n) => n > 0)
 }

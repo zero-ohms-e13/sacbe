@@ -7,6 +7,7 @@ import { EnPartidos } from '../componentes/EnPartidos'
 import { Galeria } from '../componentes/Galeria'
 import { Puntajes } from '../componentes/Puntajes'
 import { ResumenFicha } from '../componentes/ResumenFicha'
+import { SoloCoach } from '../componentes/SoloCoach'
 import { SubirLogo } from '../componentes/SubirLogo'
 import { bd } from '../datos/bd'
 import { quitarDelEvento } from '../datos/equipos'
@@ -70,6 +71,8 @@ export function PerfilEquipo({ ajustes }: { ajustes: Ajustes }) {
 
         <h2 className="mt-12 mb-3 text-3xl">Lo que vimos en partidos</h2>
         <EnPartidos ajustes={ajustes} equipoId={equipo.id} />
+
+        {ajustes.modo === 'coach' && enEvento && !propio && <SoloCoach ajustes={ajustes} equipoId={equipo.id} />}
 
         <h2 className="mt-12 mb-3 text-3xl">Puntajes</h2>
         <Puntajes ajustes={ajustes} equipo={equipo} />

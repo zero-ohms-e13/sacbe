@@ -59,8 +59,8 @@ test('sin conexión: sigo un partido completo, cierro a la mitad y todo sigue', 
   await expect(page.getByRole('link', { name: /90002.*Visto/ })).toBeVisible()
 
   await page.goto('/equipos/90002')
-  await expect(page.getByText('1 partido visto.')).toBeVisible()
-  await expect(page.getByText('58 %')).toBeVisible()
+  await expect(page.getByText('1 partido visto.', { exact: true })).toBeVisible()
+  await expect(page.getByText('58 %', { exact: true })).toBeVisible()
   await expect(page.getByText('7 de 12 pelotas en 1 partido')).toBeVisible()
   await page.getByText('Clasificación 12').click()
   await expect(page.getByRole('row', { name: /GARDEN/ })).toHaveCount(0)

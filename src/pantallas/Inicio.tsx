@@ -5,23 +5,29 @@ import { Opciones } from '../componentes/Opciones'
 import { Logo, LogoFTC, Placa } from '../componentes/Placa'
 import { bd } from '../datos/bd'
 import { equiposDelEvento } from '../datos/equipos'
+import { leerValoraciones } from '../datos/valoraciones'
 import { faltaRespaldo } from '../datos/respaldo'
 import type { Ajustes } from '../datos/tipos'
+import { porHacer } from '../logica/valoracion'
 import { cuantoFalta, diasPara, rango } from '../logica/fechas'
 
 export function Inicio({ ajustes }: { ajustes: Ajustes }) {
   const datos = useLiveQuery(async () => {
-    const [espacio, eventos, lista, sinGuardar] = await Promise.all([
+    const [espacio, eventos, lista, sinGuardar, valoraciones] = await Promise.all([
       bd.espacios.get(ajustes.espacio_id),
       bd.eventos.where('espacio_id').equals(ajustes.espacio_id).toArray(),
       equiposDelEvento(bd, ajustes),
       faltaRespaldo(bd, ajustes),
+      leerValoraciones(bd, ajustes),
     ])
     const propio = espacio && (await bd.equipos.where('numero').equals(espacio.numero).first())
-    return { propio, eventos, lista, sinGuardar }
+    const pendientes = porHacer.map((etiqueta) => ({
+      etiqueta, equipos: lista.filter((e) => valoraciones.some((v) => v.equipo_id === e.id && v.etiquetas.includes(etiqueta))),
+    })).filter((p) => p.equipos.length > 0)
+    return { propio, eventos, lista, sinGuardar, pendientes }
   }, [ajustes])
   if (!datos?.propio) return null
-  const { propio, eventos, lista, sinGuardar } = datos
+  const { propio, eventos, lista, sinGuardar, pendientes } = datos
 
   eventos.sort((a, b) => (a.inicio ?? '').localeCompare(b.inicio ?? ''))
   // La cuenta es para el evento donde se trabaja; en Ensayo, para el siguiente.
@@ -80,6 +86,20 @@ export function Inicio({ ajustes }: { ajustes: Ajustes }) {
             <Link to="/equipos/agregar" className="boton boton-principal flex-1 whitespace-nowrap">Agregar equipos</Link>
             {lista.length > 0 && <Link to="/equipos" className="boton flex-1 bg-superficie whitespace-nowrap">Ver lista</Link>}
           </div>
+          {ajustes.modo === 'coach' && lista.length > 0 && (
+            <div className="mt-8">
+              <h2 className="text-2xl">Elegir aliado</h2>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <Link to="/comparar" className="boton flex-1 bg-superficie whitespace-nowrap">Comparar equipos</Link>
+                <Link to="/alianzas" className="boton flex-1 bg-superficie whitespace-nowrap">Lista de alianzas</Link>
+              </div>
+              {pendientes.map((p) => (
+                <p key={p.etiqueta} className="mt-3 text-lg"><strong>{p.etiqueta}:</strong>{' '}
+                  {p.equipos.map((e) => <Link key={e.id} to={`/equipos/${e.numero}`} className="mr-3 inline-flex min-h-11 items-center font-semibold tabular-nums underline">{e.numero}</Link>)}
+                </p>
+              ))}
+            </div>
+          )}
           {sinGuardar && (
             <div className="mt-8">
               <h2 className="text-2xl">{ajustes.modo === 'coach' ? 'Falta un respaldo' : 'Falta enviarle al coach'}</h2>

@@ -1,0 +1,15 @@
+{
+  "estrellas": [
+    { "id": "anotacion", "titulo": "Anotación", "1": "Casi no anota.", "3": "Anota en casi todos sus partidos.", "5": "De los que más anotan en el evento." },
+    { "id": "autonomo", "titulo": "Autónomo", "1": "No tiene o no se mueve.", "3": "Hace algo útil la mayoría de las veces.", "5": "Casi siempre completo y se adapta al nuestro." },
+    { "id": "confiabilidad", "titulo": "Confiabilidad", "1": "Se detuvo en varios partidos.", "3": "Tiene fallas chicas y sigue jugando.", "5": "No le hemos visto fallas." },
+    { "id": "manejo", "titulo": "Manejo", "1": "Le cuesta moverse o recoger.", "3": "Se mueve bien si nadie estorba.", "5": "Fluido, aun con tráfico o defensa." },
+    { "id": "encaje", "titulo": "Encaje con nosotros", "1": "Hacemos lo mismo y nos estorbaríamos.", "3": "Funciona con algunos ajustes.", "5": "Cubre lo que nos falta y no nos estorba." }
+  ],
+  "etiquetas": [
+    { "grupo": "Qué hace bien", "opciones": ["Fuerte en HIVE", "Fuerte en FLOWER", "Buena defensa", "Va mejorando"] },
+    { "grupo": "Por hacer", "opciones": ["Volver a ver", "Hablar con ellos", "Probar autónomos juntos"] },
+    { "grupo": "Para la selección", "opciones": ["Ya hablamos", "Autónomos compatibles", "Le interesa aliarse", "Puede ser líder de alianza", "Revisar antes de elegir"] }
+  ],
+  "quita": { "Ya hablamos": "Hablar con ellos", "Autónomos compatibles": "Probar autónomos juntos" }
+}

@@ -64,3 +64,13 @@ Las decisiones acordadas con el coach (D1 a D15) están en [PLAN.md](PLAN.md). A
 - **Un robot que no estaba en la lista** se agrega al evento al empezar a observarlo, no al escribir su número, para que un error de dedo no llene la lista.
 - **La elección del coach** de cuál observación cuenta se guarda en la propia observación (`principal`, con su hora) y viaja en los archivos.
 - **Un partido corregido no se duplica** si llega otra vez el archivo de un scout con el número viejo.
+
+## 30 de diciembre de 2026: parte 5, comparar y alianzas
+
+- **"Sí lo hace" coincide si se vio en la mitad de los partidos o más** (LEAVE y PARK en AUTO). "Autónomo confiable" pide dos de cada tres completos.
+- **El puntaje es "Diferente" desde lo que vale un TIP en TeleOp**, y solo se compara con aliado y sin fouls.
+- **La app no pone estrellas ni una calificación general.** Los avisos dicen "A favor" u "Ojo" con su razón, y solo salen si hay datos de los dos robots.
+- **Sin dato va al final al ordenar**, no cuenta como 0. Lo que solo dijo el equipo se muestra, pero no cuenta para ordenar.
+- **Comparar lee cada tabla una vez y en orden.** Con una lectura por equipo en paralelo, Dexie dejaba de avisar cambios y las estrellas no se pintaban. Hay una prueba.
+- **Al arrastrar se escucha en toda la ventana:** cuando la fila cambia de lugar, el navegador suelta el dedo que la sostenía.
+- **Un scout que abre esas direcciones regresa al inicio.** Las estrellas y la lista solo viajan en el respaldo del coach.

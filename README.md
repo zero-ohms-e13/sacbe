@@ -63,6 +63,17 @@ Cuando hay una versión nueva, la app avisa y tú decides cuándo actualizar.
 
 Los promedios salen en el perfil del equipo y dicen en cuántos partidos se basan. Un partido sin terminar no cuenta. Si dos scouts vieron al mismo robot, cuenta una sola observación y el coach puede cambiar cuál.
 
+## Comparar y elegir aliado
+
+Solo se ve en modo Coach, desde **Inicio**.
+
+1. **Comparar equipos:** tabla con filtros. Se ordena por un dato o por un tema de estrellas a la vez. "Ver lado a lado" junta hasta 3 equipos con nuestro robot.
+2. En el perfil de cada equipo: lo dicho contra lo visto, avisos con nuestro robot, estrellas, etiquetas y notas.
+3. **Lista de alianzas:** se ordena arrastrando ≡ o con Subir y Bajar. Se marca quién ya fue elegido o rechazó.
+4. **Hojas para imprimir:** la lista de alianzas, y la ficha en blanco (en **Más**), que por atrás tiene espacio para 6 partidos.
+
+Para que salgan los avisos hay que llenar la ficha de nuestro robot.
+
 ## Pasar datos y respaldar
 
 En **Más → Pasar datos**. El archivo queda en Descargas y se manda con Quick Share, cable o memoria.

@@ -6,10 +6,13 @@ import { Marco } from './componentes/Marco'
 import { bd } from './datos/bd'
 import { AgregarEquipos } from './pantallas/AgregarEquipos'
 import { AgregarEvento } from './pantallas/AgregarEvento'
+import { Alianzas } from './pantallas/Alianzas'
 import { Bienvenida } from './pantallas/Bienvenida'
 import { Camara } from './pantallas/Camara'
+import { Comparar, LadoALado } from './pantallas/Comparar'
 import { Equipos } from './pantallas/Equipos'
 import { Ficha } from './pantallas/Ficha'
+import { ImprimirAlianzas, ImprimirFicha } from './pantallas/Imprimir'
 import { Inicio } from './pantallas/Inicio'
 import { Mas } from './pantallas/Mas'
 import { Partidos } from './pantallas/Partidos'
@@ -30,7 +33,17 @@ export function App() {
       ) : (
         <ProveedorGlobo><Routes>
           <Route path="partidos/:id/:numero" element={<Tablero ajustes={ajustes} />} />
+          <Route path="imprimir/ficha" element={<ImprimirFicha />} />
+          {ajustes.modo === 'coach' && <Route path="imprimir/alianzas" element={<ImprimirAlianzas ajustes={ajustes} />} />}
           <Route element={<Marco />}>
+            {/* Un scout que abra estas direcciones regresa al inicio. */}
+            {ajustes.modo === 'coach' && (
+              <>
+                <Route path="comparar" element={<Comparar ajustes={ajustes} />} />
+                <Route path="comparar/lado" element={<LadoALado ajustes={ajustes} />} />
+                <Route path="alianzas" element={<Alianzas ajustes={ajustes} />} />
+              </>
+            )}
             <Route index element={<Inicio ajustes={ajustes} />} />
             <Route path="equipos" element={<Equipos ajustes={ajustes} />} />
             <Route path="equipos/agregar" element={<AgregarEquipos ajustes={ajustes} />} />

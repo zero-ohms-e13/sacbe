@@ -57,6 +57,7 @@ export const esquemaPuntuacion = z.object({
     teleop: z.number(),
     flower_abre_restando: z.number(),
   }),
+  puntos: z.object({ teleop: z.object({ tip: z.number() }) }),
   elementos: z.object({ pollen: z.number(), nectar_por_color: z.number(), max_controlados: z.number() }),
 })
 
