@@ -90,3 +90,18 @@ Las decisiones acordadas con el coach (D1 a D15) están en [PLAN.md](PLAN.md). A
 - **30 equipos con ficha rápida y 20 partidos caben en 30 códigos**, unos 9 segundos por vuelta. Con más de 200 la app pide usar el archivo.
 - **"Ya lo recibió" lo dice la persona**, porque el dispositivo que muestra no puede saberlo. Si hay fotos sin mandar, sigue el aviso de que falta enviar.
 - **Librerías:** `qrcode-generator` para crear y `jsqr` para leer si el dispositivo no trae lector. Van dentro de la app, sin descargas aparte.
+
+## 30 de diciembre de 2026: Fase 2, base de datos
+
+La migración parte de `contexto/esquema.sql`, que se conserva como referencia. Cambios y por qué:
+
+- **La lista de equipos es privada de cada cuenta** (`equipos`) y el directorio es otra tabla (`directorio`), sin conexión entre las dos. Antes compartían tabla y se podía ver a quién agregó otro equipo.
+- **Las llaves del scouting empiezan con `espacio_id`.** Los ids se calculan con el número de equipo y se pueden adivinar. Con llaves globales, un choque le diría a otra cuenta qué hay guardado. Por lo mismo, ninguna referencia puede cruzar de un equipo a otro.
+- **Una cuenta es de un solo equipo.** Quien ayude a dos equipos usa dos cuentas.
+- **Un equipo sin aprobar o en pausa no ve nada**, y sus datos se conservan.
+- **El administrador del directorio no ve el scouting de nadie** desde la app. Pero **quien administra el proyecto de Supabase sí puede abrir toda la base**. Hay que decírselo a cada equipo antes de aceptarlo.
+- **Los alias solo pueden ser "Coach" o "Scout N".** La base rechaza un nombre.
+- **El robot compartido es una copia aparte** con lo que el equipo eligió. No se guarda quién lo vio.
+- **Todos los permisos se dan a mano**, porque Supabase puede abrir las tablas nuevas por su cuenta.
+- **Se quitaron la vista `maximos` y las columnas calculadas de `fichas`:** la app ya hace esos cálculos y nada las usaba.
+- **Las pruebas corren en Postgres dentro de Node** (`@electric-sql/pglite`), sin Docker ni internet. Es Postgres 19 y Supabase usa 17; `auth` y `storage` son imitaciones mínimas. Hay que repetirlas en el proyecto real.

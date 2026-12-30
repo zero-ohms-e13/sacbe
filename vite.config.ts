@@ -39,5 +39,5 @@ export default defineConfig({
       },
     }),
   ],
-  test: { include: ['pruebas/unidad/**/*.test.ts'], setupFiles: ['fake-indexeddb/auto'] },
+  test: { include: ['pruebas/{unidad,base}/**/*.test.ts'], setupFiles: ['fake-indexeddb/auto'], testTimeout: 30_000, hookTimeout: 60_000 },
 })

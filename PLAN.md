@@ -1,6 +1,6 @@
 # Plan de Sacbé
 
-Estado: **aprobado por el coach el 30 de diciembre de 2026**. **Fase 1 cerrada el 30 de diciembre de 2026** (versión 1.1.0, https://sacbeftc.vercel.app): el coach la probó y reportó que todo salió bien. La Fase 2 no ha empezado.
+Estado: **aprobado por el coach el 30 de diciembre de 2026**. **Fase 1 cerrada el 30 de diciembre de 2026** (versión 1.1.0, https://sacbeftc.vercel.app): el coach la probó y reportó que todo salió bien. La Fase 2 empezó por la base de datos, en la rama `fase-2`.
 
 Este plan cubre la Fase 1 (scouting sin internet). Las Fases 2 y 3 solo aparecen donde una decisión de hoy las afecta.
 
@@ -252,16 +252,25 @@ Los criterios 1, 3, 4 y 5 se recorren completos en `pruebas/recorridos/criterios
 - En modo oscuro el vino casi no se distingue sobre fondo oscuro (1.1:1). Ahí el vino pasa a ser fondo de botones con borde y texto crema.
 - La pantalla de cámara recuerda pedir permiso y enfocar el robot, y que está prohibido grabar la entrevista con jueces (A210).
 
-## 8. Pendientes para la Fase 2
+## 8. Fase 2
 
-No bloquean la Fase 1, pero `esquema.sql` necesitará cambios antes de sincronizar:
+Se trabaja en la rama `fase-2`. La app publicada no cambia hasta después del regional (15 y 16 de enero de 2027).
 
-- Los scouts pueden crear equipos, pero no editarlos ni agregar contactos. En la Fase 1 sí lo hacen.
-- **Obligatorio antes de aceptar a otro equipo:** hoy todos los que hacen scouting verían en `equipos` los que agregó cualquiera, aunque no estén publicados. Eso revela a quién se observó. Hay que separar el directorio de la lista privada de cada equipo.
-- Falta una tabla para el perfil del robot, aparte de `fichas`, que son privadas.
-- Los usuarios deben incluir el número de equipo (`39538-scout1`), porque `scout1` se repetiría entre equipos.
-- Cambia una indicación original: el coach crea las cuentas de su equipo, y un administrador aprueba a cada equipo nuevo.
-- Hay que agregar las columnas y la tabla de la sección 4.
+| Parte | Estado |
+|---|---|
+| 1. Base de datos y permisos | **Lista y probada en local** (`supabase/migrations/`). No se ha creado nada en la nube |
+| 2. Directorio público: buscador, perfil, consejos, formulario y aprobación | Pendiente |
+| 3. Cuentas y sincronización | Pendiente |
+| 4. Compartir el robot propio (D14) | Tabla lista; faltan las pantallas |
+
+Lo que hay que cuidar en las siguientes partes:
+
+- **Cuenta de Supabase del equipo.** La conectada hoy es la personal del coach. Antes de aplicar la migración se enseña el nombre del proyecto y se espera su OK.
+- **Usuarios** con número de equipo (`39538-scout1`). El coach crea las cuentas de su equipo con una Edge Function; un administrador aprueba a cada equipo.
+- **Horas:** Postgres regresa `+00:00` y la app usa `Z`. Al bajar datos hay que convertirlas, porque la fusión las compara como texto.
+- **Borrar es solo del coach en la nube.** En la app un scout puede quitar una foto o un puntaje suyo; falta decidir qué pasa con eso al sincronizar.
+- **Dos dispositivos suben a la vez:** comparar `subido_at` antes de escribir, para no pisar lo del otro.
+- **Al despublicar un equipo hay que borrar su logo**, porque el bucket es público.
 
 ## 9. Qué necesito para empezar
 
