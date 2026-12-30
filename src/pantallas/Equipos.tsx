@@ -51,7 +51,7 @@ export function Equipos({ ajustes }: { ajustes: Ajustes }) {
         <div className="mt-5">
           <Camino piedras={[...lista].sort((a, b) => Number(b.conFicha) - Number(a.conFicha)).map((e) => (e.conFicha ? 'llena' : 'vacia'))}
             descripcion={`${conFicha} de ${lista.length} equipos con ficha`} />
-          <p className="text-lg">{conFicha} con ficha · {lista.length - conFicha} pendientes</p>
+          <p className="text-lg">{conFicha} con ficha · {lista.length - conFicha} {lista.length - conFicha === 1 ? 'pendiente' : 'pendientes'}</p>
         </div>
       )}
 

@@ -1,6 +1,6 @@
 # Plan de Sacbé
 
-Estado: **aprobado por el coach el 30 de diciembre de 2026**. Partes 0 a 5 construidas y publicadas en https://sacbeftc.vercel.app; falta probarlas en la tableta.
+Estado: **aprobado por el coach el 30 de diciembre de 2026**. Fase 1 construida y publicada en https://sacbeftc.vercel.app, sin QR. Falta probarla en la tableta y la prueba de los 3 minutos.
 
 Este plan cubre la Fase 1 (scouting sin internet). Las Fases 2 y 3 solo aparecen donde una decisión de hoy las afecta.
 
@@ -240,9 +240,11 @@ Te enseño cada parte antes de pasar a la siguiente. Las fechas son límites.
 | 1. Modo avión | Playwright sin conexión: capturar, cerrar, abrir | Sí, con la cámara de la tableta |
 | 2. Tres minutos | No | Sí, con alguien que nunca la haya usado |
 | 3. Dos dispositivos, 15 equipos | Sí, con importación repetida | Una vez con aparatos reales |
-| 4. Tamaños de pantalla | Capturas a 390 px y tableta en ambos sentidos | Revisión visual |
+| 4. Tamaños de pantalla | Todas las pantallas a 390 px y tableta en ambos sentidos | Revisión visual |
 | 5. Modo Scout | Sí, direcciones a mano y contenido del archivo | No |
 | 6. Cálculos | Vitest | No |
+
+Los criterios 1, 3, 4 y 5 se recorren completos en `pruebas/recorridos/criterios.spec.ts`.
 
 ## 7. Diseño
 

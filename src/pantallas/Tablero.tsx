@@ -28,7 +28,6 @@ export function Tablero({ ajustes }: { ajustes: Ajustes }) {
   const [pasos, setPasos] = useState<Paso[]>([])
   const [tanda, setTanda] = useState<Tanda | null>(null)
   const [vista, setVista] = useState<'tablero' | 'cierre'>()
-  const [fallo, setFallo] = useState(false)
   const bdDatos = useLiveQuery(async () => {
     const partido = await bd.partidos.get(id)
     const equipo = await bd.equipos.where('numero').equals(Number.isInteger(numero) ? numero : -1).first()
@@ -38,7 +37,7 @@ export function Tablero({ ajustes }: { ajustes: Ajustes }) {
   const alianza = partido && alianzaEn(partido, numero)
   const falta = !!alianza && !bdDatos?.equipo && catalogo !== undefined
   useEffect(() => {
-    if (falta) void asegurarEquipo(bd, ajustes, numero, catalogo?.equipos.find((e) => e.numero === numero)).catch(() => setFallo(true))
+    if (falta) void asegurarEquipo(bd, ajustes, numero, catalogo?.equipos.find((e) => e.numero === numero))
   }, [falta]) // eslint-disable-line
   const datos: Datos = bdDatos?.datos ?? {}
   const inicio = datos.inicio as string | undefined
@@ -60,15 +59,14 @@ export function Tablero({ ajustes }: { ajustes: Ajustes }) {
     void anotar(bd, ajustes, id, equipo.id, cambio).then((antes) => {
       setPasos((p) => [...p, { texto, antes, tanda }])
       setTanda(nueva)
-      setFallo(false)
-    }, () => setFallo(true))
+    })
   }
   function deshacer() {
     const ultimo = pasos.at(-1)
     if (!ultimo) return
     setPasos(pasos.slice(0, -1))
     setTanda(ultimo.tanda)
-    void anotar(bd, ajustes, id, equipo!.id, () => ultimo.antes).catch(() => setFallo(true))
+    void anotar(bd, ajustes, id, equipo!.id, () => ultimo.antes)
   }
   const empezado = !!inicio || Object.keys(datos).length > 0
   const actual = vista ?? (datos.terminada ? 'cierre' : 'tablero')
@@ -92,7 +90,6 @@ export function Tablero({ ajustes }: { ajustes: Ajustes }) {
       </header>
 
       <div className="contenido pt-4 bajo:pt-0">
-        {fallo && <p role="alert" className="mb-3 text-lg font-semibold text-error">No se guardó lo último. Revisa el espacio libre del dispositivo.</p>}
         {!empezado ? (
           <div className="mx-auto max-w-xl pt-2">
             <p className="text-xl">Vas a seguir solo al <strong>{numero}</strong>, {equipo.nombre}.</p>

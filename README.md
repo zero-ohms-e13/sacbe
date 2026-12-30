@@ -2,7 +2,7 @@
 
 App de scouting y directorio de equipos de FTC, hecha por Zero-Ohms Robotics (FTC 39538). Funciona sin internet y se instala como app en Android.
 
-**Estado:** en construcción. Ya se puede armar la lista de equipos del evento, llenar la ficha de cada robot, tomar fotos y videos, guardar puntajes, observar partidos con cronómetro y ver promedios, juntar los datos de varios dispositivos y hacer respaldos, todo sin internet. Falta comparar y elegir alianzas.
+**Estado:** Fase 1 terminada; falta probarla en la tableta. Sirve para armar la lista de equipos del evento, llenar la ficha de cada robot, tomar fotos y videos, guardar puntajes, observar partidos con cronómetro, comparar equipos, ordenar la lista de alianzas, juntar los datos de varios dispositivos y hacer respaldos, todo sin internet. El directorio público es de la Fase 2.
 
 **Dirección:** https://sacbeftc.vercel.app
 
@@ -53,6 +53,19 @@ Cuando hay una versión nueva, la app avisa y tú decides cuándo actualizar.
 - **Coach** ve todo. **Scout** solo captura; sus datos se guardan como "Scout 1", nunca con nombres.
 - El PIN de 4 números evita miradas en un dispositivo compartido. **No es seguridad fuerte** y no cifra los datos.
 - Si se olvida, se borran solo las estrellas, notas y alianzas del coach. El scouting se queda.
+
+## Antes del evento
+
+1. Con internet, abre la app en cada dispositivo, instálala y acepta la versión nueva si avisa.
+2. Agrega el regional y sus equipos en un dispositivo. En **Más → Pasar datos**, manda la **Lista para scouts** a los demás.
+3. En cada tableta, pon modo Scout con un número distinto. El PIN lo sabe solo el coach.
+4. Llena la ficha de nuestro robot.
+5. Imprime varias fichas en blanco.
+6. Practica en **Ensayo**: no se mezcla con el regional.
+
+### Prueba de los 3 minutos
+
+Dale la tableta a alguien que nunca la haya usado y dile solo: "Llena la ficha de este robot". Toma el tiempo desde que toca **Llenar ficha** hasta que contesta la última pregunta, sin ayudarle. La meta es 3 minutos o menos. Anota en qué pregunta se detuvo.
 
 ## Observar un partido
 

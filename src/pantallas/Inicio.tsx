@@ -79,7 +79,7 @@ export function Inicio({ ajustes }: { ajustes: Ajustes }) {
             <p className="mt-2 text-lg">Agrega a los equipos que van al evento para empezar su ficha.</p>
           ) : (
             <p className="mt-2 text-lg">
-              <strong>{lista.length} {lista.length === 1 ? 'equipo' : 'equipos'}</strong> · {conFicha} con ficha · {lista.length - conFicha} pendientes
+              <strong>{lista.length} {lista.length === 1 ? 'equipo' : 'equipos'}</strong> · {conFicha} con ficha · {lista.length - conFicha} {lista.length - conFicha === 1 ? 'pendiente' : 'pendientes'}
             </p>
           )}
           <div className="mt-4 flex flex-wrap gap-2">

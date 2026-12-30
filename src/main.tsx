@@ -6,13 +6,17 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router'
 import { App } from './App'
+import { AvisoGuardado, Protector } from './componentes/Protector'
 import { aplicarTema } from './tema'
 
 aplicarTema()
 createRoot(document.getElementById('raiz')!).render(
   <StrictMode>
-    <BrowserRouter>
-      <App />
-    </BrowserRouter>
+    <AvisoGuardado />
+    <Protector>
+      <BrowserRouter>
+        <App />
+      </BrowserRouter>
+    </Protector>
   </StrictMode>,
 )

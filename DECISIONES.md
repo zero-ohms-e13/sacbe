@@ -74,3 +74,10 @@ Las decisiones acordadas con el coach (D1 a D15) están en [PLAN.md](PLAN.md). A
 - **Comparar lee cada tabla una vez y en orden.** Con una lectura por equipo en paralelo, Dexie dejaba de avisar cambios y las estrellas no se pintaban. Hay una prueba.
 - **Al arrastrar se escucha en toda la ventana:** cuando la fila cambia de lugar, el navegador suelta el dedo que la sostenía.
 - **Un scout que abre esas direcciones regresa al inicio.** Las estrellas y la lista solo viajan en el respaldo del coach.
+
+## 30 de diciembre de 2026: repaso final
+
+- **Si una pantalla falla, la app lo explica** y deja volver al inicio, en vez de quedar en blanco.
+- **Un solo aviso fijo cuando algo no se guarda.** Los toques no atrapan sus errores: así el aviso sale siempre, aunque la persona haya bajado en la página.
+- **Sin QR en la Fase 1.** Los archivos `.sacbe` cubren lo mismo y llevan fotos.
+- **Medido con 40 equipos, 80 partidos y 120 fotos, con el procesador 4 veces más lento:** cada pantalla abre en cerca de 1 segundo.

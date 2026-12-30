@@ -16,7 +16,6 @@ const rapidas = campos.filter((c) => c.nivel === 'rapida')
 export function Ficha({ ajustes }: { ajustes: Ajustes }) {
   const numero = Number(useParams().numero)
   const [conDetalle, setConDetalle] = useState<string[]>([])
-  const [fallo, setFallo] = useState(false)
   const datosBd = useLiveQuery(async () => {
     const equipo = await bd.equipos.where('numero').equals(Number.isInteger(numero) ? numero : -1).first()
     const propio = (await bd.espacios.get(ajustes.espacio_id))?.numero === numero
@@ -67,7 +66,6 @@ export function Ficha({ ajustes }: { ajustes: Ajustes }) {
           {ajustes.primera_temporada && (
             <p className="mt-2 text-lg">Las palabras <span className="underline decoration-acento decoration-dotted decoration-[3px] underline-offset-4">con puntitos</span> tienen explicación: tócalas. En las respuestas, toca el «?».</p>
           )}
-          {fallo && <p role="alert" className="mt-3 text-lg font-semibold text-error">No se pudo guardar. Revisa el espacio libre del dispositivo.</p>}
           {ficha.grupos.map((g) => {
             const abierto = conDetalle.includes(g.id)
             const detalle = g.campos.filter((c) => c.nivel === 'completa' && visible(c, datos, campos))
@@ -79,7 +77,7 @@ export function Ficha({ ajustes }: { ajustes: Ajustes }) {
                 <h2 className="mb-3 text-3xl">{g.titulo}</h2>
                 {preguntas.map((c) => (
                   <Pregunta key={`${equipo.id}-${c.id}`} campo={c} datos={datos}
-                    responder={(campo, cambio) => void responder(bd, ajustes, equipo, campo, cambio).then(() => setFallo(false), () => setFallo(true))} />
+                    responder={(campo, cambio) => void responder(bd, ajustes, equipo, campo, cambio)} />
                 ))}
                 {(abierto || detalle.length > 0) && (
                   <button aria-expanded={abierto} className="boton w-full bg-superficie"

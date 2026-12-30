@@ -155,3 +155,9 @@ test('dos scouts ven el mismo robot: el partido cuenta una vez y la elección de
   expect(fila![cabeza!.indexOf('Ciclos en TeleOp, visto')]).toBe('6')
   expect(fila!.length).toBe(cabeza!.length)
 })
+
+test('puntería con 0 lanzadas: no es 0 %, es que no hay dato', () => {
+  expect(promedios([obs({ pelotas_lanzadas: 0, pelotas_dentro: 0 })]).punteria).toBeNull()
+  expect(promedios([obs({ pelotas_lanzadas: 0, pelotas_dentro: 0 }), obs({ pelotas_lanzadas: 4, pelotas_dentro: 3 })]).punteria)
+    .toEqual({ dentro: 3, lanzadas: 4, partidos: 1 })
+})

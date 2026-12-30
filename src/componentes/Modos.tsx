@@ -35,7 +35,7 @@ export function Modos({ ajustes }: { ajustes: Ajustes }) {
       {!coach && (
         <div className="mt-4">
           <p className="mb-2 text-lg font-semibold">¿Qué scout eres?</p>
-          <Opciones etiqueta="¿Qué scout eres?" valor={String(ajustes.scout)} alCambiar={(v) => void bd.ajustes.update('este', { scout: Number(v) })}
+          <Opciones cortas etiqueta="¿Qué scout eres?" valor={String(ajustes.scout)} alCambiar={(v) => void bd.ajustes.update('este', { scout: Number(v) })}
             opciones={['1', '2', '3', '4', '5', '6'].map((n) => ({ valor: n, texto: n }))} />
           <p className="mt-2 text-base text-suave">Usamos números para no guardar nombres.</p>
         </div>
