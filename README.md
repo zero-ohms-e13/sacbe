@@ -2,7 +2,7 @@
 
 App de scouting y directorio de equipos de FTC, hecha por Zero-Ohms Robotics (FTC 39538). Funciona sin internet y se instala como app en Android.
 
-**Estado:** Fase 1 terminada; falta probarla en la tableta. Sirve para armar la lista de equipos del evento, llenar la ficha de cada robot, tomar fotos y videos, guardar puntajes, observar partidos con cronómetro, comparar equipos, ordenar la lista de alianzas, juntar los datos de varios dispositivos y hacer respaldos, todo sin internet. El directorio público es de la Fase 2.
+**Estado:** Fase 1 terminada y probada por el coach. Sirve para armar la lista de equipos del evento, llenar la ficha de cada robot, tomar fotos y videos, guardar puntajes, observar partidos con cronómetro, comparar equipos, ordenar la lista de alianzas, juntar los datos de varios dispositivos y hacer respaldos, todo sin internet. El directorio público es de la Fase 2.
 
 **Dirección:** https://sacbeftc.vercel.app
 
