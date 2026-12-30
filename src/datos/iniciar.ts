@@ -26,8 +26,6 @@ export const esquemaInicio = z.object({
 })
 export type Inicio = z.input<typeof esquemaInicio>
 
-export const idEnsayo = (numero: number) => idFijo(`evento:${numero}:ensayo`)
-
 async function eventoNuevo(numero: number, espacio_id: string, e: EventoCatalogo): Promise<Evento> {
   return {
     id: await idFijo(`evento:${numero}:${e.codigo}`), espacio_id, nombre: e.nombre, temporada,
@@ -55,7 +53,7 @@ export async function iniciar(bd: BaseSacbe, entrada: Inicio, ahora = new Date()
   const equipo_id = await idFijo(`equipo:${numero}`)
   // El Ensayo sirve para practicar con la app sin tocar los datos del regional.
   const eventos: Evento[] = [{
-    id: await idEnsayo(numero), espacio_id, nombre: 'Ensayo', temporada,
+    id: await idFijo(`evento:${numero}:ensayo`), espacio_id, nombre: 'Ensayo', temporada,
     codigo_first: null, inicio: null, fin: null, sede: null,
   }]
   if (evento) eventos.push(await eventoNuevo(numero, espacio_id, evento))

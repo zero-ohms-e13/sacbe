@@ -183,5 +183,23 @@ for (const [nombre, width, height, oscuro] of [
     while (await detalle.count()) await detalle.first().click()
     await page.getByRole('button', { name: 'Qué es Swerve' }).click()
     await foto('9-globo')
+    await page.goto('/equipos/22571')
+    for (const [origen, como, total] of [['Lo dijo el equipo', 'Práctica solo', '180'], ['Oficial', 'Partido oficial', '245']] as const) {
+      await page.getByRole('button', { name: 'Agregar puntaje' }).click()
+      await page.getByRole('radio', { name: origen, exact: true }).click()
+      await page.getByRole('radio', { name: como }).click()
+      await page.getByLabel('Total sin fouls').fill(total)
+      await page.getByLabel('Autónomo', { exact: true }).fill('45')
+      if (total === '245') await foto('10-puntaje')
+      await page.getByRole('button', { name: 'Guardar puntaje' }).click()
+      await expect(page.getByRole('cell', { name: total })).toBeVisible()
+    }
+    await page.getByRole('table').scrollIntoViewIfNeeded()
+    await foto('11-maximos')
+    await page.goto('/camara?equipo=22571')
+    await page.getByRole('button', { name: 'Abrir cámara' }).click()
+    await page.getByRole('button', { name: 'Tomar foto' }).click()
+    await expect(page.getByText('Foto guardada.')).toBeVisible()
+    await foto('12-camara')
   })
 }

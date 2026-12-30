@@ -33,3 +33,12 @@ Las decisiones acordadas con el coach (D1 a D15) están en [PLAN.md](PLAN.md). A
 - **Un número mal escrito no se guarda**, ni se queda el anterior como si fuera bueno.
 - **En contactos no se ofrece WhatsApp**, porque suele ser el teléfono personal de alguien. Solo se abren enlaces web o de correo.
 - **En computadora el menú va a la izquierda.** En tableta y celular va abajo, al alcance del pulgar.
+
+## 30 de diciembre de 2026: publicación y parte 2
+
+- **La dirección fija es `sacbeftc.vercel.app`.** `sacbe.vercel.app` es de otra persona. La primera, `sacbe-three`, manda a la nueva.
+- **La cámara está dentro de la app** y no abre la del sistema, que en tabletas con poca memoria puede cerrar la app. Si no hay permiso, se sube de la galería.
+- **Los videos se graban sin sonido**, para no guardar conversaciones, y se detienen solos a los 30 segundos. Si salen de la app a media grabación, se guarda lo que llevaba.
+- **Las fotos se redibujan a menos de 300 KB**, lo que también les quita la ubicación. Los videos subidos de la galería se guardan tal cual, con sonido y ubicación si los traen.
+- **Autónomo y TeleOp muestran el máximo de cualquier contexto** y dicen debajo si fue solo o de la alianza.
+- **Dentro de una consulta de `useLiveQuery` no se calcula nada con `crypto`:** Dexie deja de avisar cambios y la pantalla no se actualiza. Pasó con la ficha propia y hay una prueba.

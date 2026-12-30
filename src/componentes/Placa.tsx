@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
+import { usarUrl } from './usarUrl'
 
 /** Número de equipo como la placa que lleva el robot. */
 export function Placa({ numero, clara = false, grande = false }: { numero: number; clara?: boolean; grande?: boolean }) {
@@ -18,14 +19,8 @@ export function Logo({ blob, ruta, nombre, grande = false }: {
   nombre: string
   grande?: boolean
 }) {
-  const [local, setLocal] = useState<string>()
+  const local = usarUrl(blob)
   const [roto, setRoto] = useState<string>()
-  useEffect(() => {
-    if (!blob) return setLocal(undefined)
-    const u = URL.createObjectURL(blob)
-    setLocal(u)
-    return () => URL.revokeObjectURL(u)
-  }, [blob])
   const url = blob ? local : ruta
   if (!url || url === roto) return null
   return (

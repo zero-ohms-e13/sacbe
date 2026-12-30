@@ -43,6 +43,17 @@ test('lleno la ficha sin conexión, cierro, abro y todo sigue ahí', async ({ pa
   await expect(otra.getByText('1 con ficha · 0 pendientes')).toBeVisible()
 })
 
+test('la ficha de nuestro robot muestra cada toque y se conserva', async ({ page }) => {
+  await empezar(page)
+  await page.goto('/equipos/90001/ficha')
+  await page.getByRole('radio', { name: 'Tank' }).click()
+  await expect(page.getByRole('radio', { name: 'Tank' })).toBeChecked()
+  await page.getByRole('radio', { name: 'Swerve' }).click()
+  await expect(page.getByRole('radio', { name: 'Tank' })).not.toBeChecked()
+  await page.getByRole('link', { name: 'Listo' }).click()
+  await expect(page.getByText('Swerve', { exact: true })).toBeVisible()
+})
+
 test('unidades, velocidad teórica y números mal escritos', async ({ page }) => {
   await conEquipo(page)
   await page.goto('/equipos/90002/ficha')

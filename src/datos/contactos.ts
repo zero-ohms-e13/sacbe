@@ -1,4 +1,5 @@
 import type { BaseSacbe } from './bd'
+import { borrarRegistro } from './borrar'
 import type { Contacto } from './tipos'
 
 // WhatsApp no se ofrece a propósito: suele ser el teléfono personal de alguien.
@@ -32,8 +33,4 @@ export async function agregarContacto(bd: BaseSacbe, equipo_id: string, tipo: Ti
   })
 }
 
-export const quitarContacto = (bd: BaseSacbe, id: string) =>
-  bd.transaction('rw', bd.contactos, bd.borrados, async () => {
-    await bd.contactos.delete(id)
-    await bd.borrados.put({ tabla: 'contactos', id, borrado_at: new Date().toISOString() })
-  })
+export const quitarContacto = (bd: BaseSacbe, id: string) => borrarRegistro(bd, 'contactos', id)

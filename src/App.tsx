@@ -7,6 +7,7 @@ import { bd } from './datos/bd'
 import { AgregarEquipos } from './pantallas/AgregarEquipos'
 import { AgregarEvento } from './pantallas/AgregarEvento'
 import { Bienvenida } from './pantallas/Bienvenida'
+import { Camara } from './pantallas/Camara'
 import { Equipos } from './pantallas/Equipos'
 import { Ficha } from './pantallas/Ficha'
 import { Inicio } from './pantallas/Inicio'
@@ -33,7 +34,7 @@ export function App() {
             <Route path="equipos/:numero" element={<PerfilEquipo ajustes={ajustes} />} />
             <Route path="equipos/:numero/ficha" element={<Ficha ajustes={ajustes} />} />
             <Route path="eventos/agregar" element={<AgregarEvento ajustes={ajustes} />} />
-            <Route path="camara" element={<Proximamente titulo="Cámara" texto="Aquí vas a tomar fotos y videos cortos de los robots." />} />
+            <Route path="camara" element={<Camara ajustes={ajustes} />} />
             <Route path="partidos" element={<Proximamente titulo="Partidos" texto="Aquí vas a apuntar con botones lo que hace un robot en cada partido." />} />
             <Route path="mas" element={<Mas ajustes={ajustes} />} />
             <Route path="*" element={<Navigate to="/" replace />} />

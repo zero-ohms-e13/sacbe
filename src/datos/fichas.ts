@@ -2,14 +2,16 @@ import { ficha } from '../juego/biobuzz'
 import { idFijo } from '../logica/ids'
 import { contestado } from '../logica/ficha'
 import type { BaseSacbe } from './bd'
-import { idEnsayo } from './iniciar'
 import { autorDe } from './modo'
 import type { Ajustes, Equipo, FichaGuardada } from './tipos'
 
 /** Los demás tienen una ficha por evento. Nuestro robot tiene una sola, así no se llena dos veces. */
-async function eventoDeFicha(bd: BaseSacbe, ajustes: Ajustes, numero: number) {
+export async function eventoDeFicha(bd: BaseSacbe, ajustes: Ajustes, numero: number) {
   const propio = (await bd.espacios.get(ajustes.espacio_id))?.numero
-  return numero === propio ? idEnsayo(numero) : ajustes.evento_id
+  if (numero !== propio) return ajustes.evento_id
+  // Se busca en la base y no se calcula: un cálculo ajeno a Dexie aquí deja a las pantallas sin aviso de cambios.
+  const eventos = await bd.eventos.where('espacio_id').equals(ajustes.espacio_id).toArray()
+  return eventos.find((e) => e.codigo_first === null)!.id
 }
 
 export async function leerFicha(bd: BaseSacbe, ajustes: Ajustes, equipo: Pick<Equipo, 'id' | 'numero'>) {
