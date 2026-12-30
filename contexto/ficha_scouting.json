@@ -1,0 +1,735 @@
+{
+ "version": "biobuzz-2026-27.v1",
+ "definiciones": {
+  "ciclo": "Una tanda de hasta 4 pelotas lanzadas. Se cuenta por tanda, no por pelota ni por acierto.",
+  "sin_dato": "Un campo vacío es \"no se preguntó\". Es distinto de \"No\"."
+ },
+ "niveles": {
+  "rapida": "Lo que se llena de pie en el pit",
+  "completa": "Se abre con \"Agregar detalle\""
+ },
+ "origen": {
+  "pedido": "Lo pidió el coach: no se quita",
+  "agregado": "Se sumó para completar: el coach puede quitarlo"
+ },
+ "grupos": [
+  {
+   "id": "robot",
+   "titulo": "Robot y chasis",
+   "campos": [
+    {
+     "id": "tipo_robot",
+     "pregunta": "¿El robot es de starter kit o lo hicieron ustedes?",
+     "tipo": "opcion",
+     "nivel": "rapida",
+     "origen": "pedido",
+     "opciones": [
+      "Starter kit",
+      "Starter kit modificado",
+      "Hecho por ellos"
+     ]
+    },
+    {
+     "id": "chasis_tipo",
+     "pregunta": "¿Qué chasis usan?",
+     "tipo": "opcion",
+     "nivel": "rapida",
+     "origen": "pedido",
+     "opciones": [
+      "Mecanum",
+      "Tank",
+      "X-drive",
+      "Swerve",
+      "H-drive",
+      "Otro"
+     ]
+    },
+    {
+     "id": "chasis_origen",
+     "pregunta": "¿El chasis es custom o de kit?",
+     "tipo": "opcion",
+     "nivel": "rapida",
+     "origen": "pedido",
+     "opciones": [
+      "Custom",
+      "Kit",
+      "Kit modificado"
+     ]
+    },
+    {
+     "id": "chasis_materiales",
+     "pregunta": "¿De qué está hecho el chasis?",
+     "tipo": "varias",
+     "nivel": "completa",
+     "origen": "pedido",
+     "opciones": [
+      "Aluminio goBILDA",
+      "Aluminio REV",
+      "Placas CNC",
+      "Impresión 3D",
+      "Policarbonato",
+      "Madera / MDF",
+      "Fibra de carbono",
+      "Otro"
+     ]
+    },
+    {
+     "id": "chasis_velocidad",
+     "pregunta": "¿Qué velocidad alcanza el chasis?",
+     "tipo": "numero",
+     "nivel": "completa",
+     "origen": "pedido",
+     "unidades": [
+      "m/s",
+      "ft/s",
+      "in/s"
+     ],
+     "guardar_en": "m/s",
+     "min": 0,
+     "ayuda": "Si no la saben, anota las RPM del motor y el diámetro de llanta."
+    },
+    {
+     "id": "chasis_rpm",
+     "pregunta": "RPM de los motores del chasis",
+     "tipo": "numero",
+     "nivel": "completa",
+     "origen": "agregado",
+     "min": 0
+    },
+    {
+     "id": "llanta_diametro_mm",
+     "pregunta": "Diámetro de la llanta",
+     "tipo": "numero",
+     "nivel": "completa",
+     "origen": "agregado",
+     "unidades": [
+      "mm",
+      "in"
+     ],
+     "guardar_en": "mm",
+     "min": 0
+    },
+    {
+     "id": "motores",
+     "pregunta": "¿Cuántos motores usan en total?",
+     "tipo": "numero",
+     "nivel": "completa",
+     "origen": "agregado",
+     "min": 0,
+     "max": 8
+    },
+    {
+     "id": "servos",
+     "pregunta": "¿Cuántos servos usan?",
+     "tipo": "numero",
+     "nivel": "completa",
+     "origen": "agregado",
+     "min": 0,
+     "max": 8
+    }
+   ]
+  },
+  {
+   "id": "drivers",
+   "titulo": "Drivers",
+   "campos": [
+    {
+     "id": "num_drivers",
+     "pregunta": "¿Manejan uno o dos drivers?",
+     "tipo": "opcion",
+     "nivel": "rapida",
+     "origen": "pedido",
+     "opciones": [
+      "1",
+      "2"
+     ]
+    },
+    {
+     "id": "ayudas_driver",
+     "pregunta": "¿Cómo le facilitan el trabajo a los drivers?",
+     "tipo": "varias",
+     "nivel": "rapida",
+     "origen": "pedido",
+     "opciones": [
+      "Auto-aim",
+      "Torreta automática",
+      "Velocidad de shooter automática",
+      "Field-centric",
+      "Macros de un botón",
+      "Auto-park",
+      "Conteo de pelotas con sensor",
+      "Vibración / luces de aviso",
+      "Nada todavía",
+      "Otro"
+     ]
+    },
+    {
+     "id": "ayudas_driver_detalle",
+     "pregunta": "Explica cómo funciona esa ayuda",
+     "tipo": "texto_largo",
+     "nivel": "completa",
+     "origen": "pedido"
+    },
+    {
+     "id": "practica_drivers",
+     "pregunta": "¿Cuánto han practicado?",
+     "tipo": "opcion",
+     "nivel": "completa",
+     "origen": "agregado",
+     "opciones": [
+      "Casi nada",
+      "Algunas sesiones",
+      "Practican cada semana"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "recoleccion",
+   "titulo": "Intake y elementos",
+   "campos": [
+    {
+     "id": "elementos",
+     "pregunta": "¿Qué agarran?",
+     "tipo": "opcion",
+     "nivel": "rapida",
+     "origen": "pedido",
+     "opciones": [
+      "Solo POLLEN",
+      "Solo NECTAR",
+      "Los dos"
+     ]
+    },
+    {
+     "id": "intake_tipo",
+     "pregunta": "¿Qué tipo de intake usan?",
+     "tipo": "opcion",
+     "nivel": "rapida",
+     "origen": "pedido",
+     "opciones": [
+      "Rodillos",
+      "Rueditas flexibles",
+      "Bandas / ligas",
+      "Garra",
+      "Pala",
+      "No tiene",
+      "Otro"
+     ]
+    },
+    {
+     "id": "intake_origenes",
+     "pregunta": "¿De dónde recogen?",
+     "tipo": "varias",
+     "nivel": "completa",
+     "origen": "agregado",
+     "opciones": [
+      "Piso",
+      "Parte de abajo de la FLOWER",
+      "LOADING ZONE (human player)"
+     ]
+    },
+    {
+     "id": "capacidad",
+     "pregunta": "¿Cuántas pelotas cargan a la vez?",
+     "tipo": "numero",
+     "nivel": "rapida",
+     "origen": "agregado",
+     "min": 0,
+     "max": 4,
+     "ayuda": "La regla G407 permite controlar 4 como máximo."
+    }
+   ]
+  },
+  {
+   "id": "anotacion",
+   "titulo": "Shooter y FLOWER",
+   "campos": [
+    {
+     "id": "shooter_tipo",
+     "pregunta": "¿Qué tipo de shooter usan?",
+     "tipo": "opcion",
+     "nivel": "rapida",
+     "origen": "pedido",
+     "opciones": [
+      "Flywheel sencillo",
+      "Flywheel doble",
+      "Catapulta",
+      "Resorte / puncher",
+      "No lanza",
+      "Otro"
+     ]
+    },
+    {
+     "id": "shooter_hood",
+     "pregunta": "¿Cómo es el hood?",
+     "tipo": "opcion",
+     "nivel": "completa",
+     "origen": "agregado",
+     "opciones": [
+      "Fijo",
+      "Ajustable",
+      "No tiene"
+     ]
+    },
+    {
+     "id": "torreta",
+     "pregunta": "¿Tiene torreta?",
+     "tipo": "si_no",
+     "nivel": "completa",
+     "origen": "agregado"
+    },
+    {
+     "id": "zonas_tiro",
+     "pregunta": "¿Desde dónde lanza bien?",
+     "tipo": "varias",
+     "nivel": "completa",
+     "origen": "agregado",
+     "opciones": [
+      "Pegado a la HIVE",
+      "Media distancia",
+      "Lejos",
+      "Desde cualquier lado"
+     ]
+    },
+    {
+     "id": "flower",
+     "pregunta": "¿Tiene mecanismo para la FLOWER?",
+     "tipo": "opcion",
+     "nivel": "rapida",
+     "origen": "pedido",
+     "opciones": [
+      "Sí, funciona",
+      "Sí, pero falla",
+      "En construcción",
+      "No"
+     ]
+    },
+    {
+     "id": "flower_detalle",
+     "pregunta": "¿Cómo funciona el mecanismo de la FLOWER?",
+     "tipo": "texto_largo",
+     "nivel": "completa",
+     "origen": "pedido",
+     "mostrar_si": {
+      "campo": "flower",
+      "distinto_de": "No"
+     }
+    },
+    {
+     "id": "garden",
+     "pregunta": "¿Pueden dejar elementos en el GARDEN?",
+     "tipo": "si_no",
+     "nivel": "completa",
+     "origen": "agregado"
+    }
+   ]
+  },
+  {
+   "id": "autonomo",
+   "titulo": "Autónomo",
+   "campos": [
+    {
+     "id": "tiene_auto",
+     "pregunta": "¿Tienen autónomo?",
+     "tipo": "opcion",
+     "nivel": "rapida",
+     "origen": "pedido",
+     "opciones": [
+      "Sí, confiable",
+      "Sí, a veces falla",
+      "En pruebas",
+      "No"
+     ]
+    },
+    {
+     "id": "auto_descripcion",
+     "pregunta": "Describe en general qué hace",
+     "tipo": "texto_largo",
+     "nivel": "rapida",
+     "origen": "pedido",
+     "mostrar_si": {
+      "campo": "tiene_auto",
+      "distinto_de": "No"
+     }
+    },
+    {
+     "id": "auto_acciones",
+     "pregunta": "¿Qué logra el autónomo?",
+     "tipo": "varias",
+     "nivel": "rapida",
+     "origen": "agregado",
+     "opciones": [
+      "LEAVE",
+      "PARK",
+      "Lanza lo precargado",
+      "Recoge y vuelve a lanzar",
+      "Logra 1 TIP",
+      "Logra 2 o más TIPS"
+     ]
+    },
+    {
+     "id": "auto_lados",
+     "pregunta": "¿De qué lados puede arrancar?",
+     "tipo": "varias",
+     "nivel": "rapida",
+     "origen": "agregado",
+     "opciones": [
+      "Alianza roja",
+      "Alianza azul",
+      "Varias posiciones"
+     ]
+    },
+    {
+     "id": "auto_adaptar",
+     "pregunta": "¿Qué tan fácil adaptan su autónomo a su aliado?",
+     "tipo": "opcion",
+     "nivel": "rapida",
+     "origen": "pedido",
+     "opciones": [
+      "Muy fácil: eligen opciones al iniciar",
+      "Fácil: cambian valores y suben código",
+      "Difícil: hay que reprogramar",
+      "No pueden"
+     ]
+    },
+    {
+     "id": "auto_adaptar_detalle",
+     "pregunta": "¿Qué pueden cambiar?",
+     "tipo": "varias",
+     "nivel": "completa",
+     "origen": "pedido",
+     "opciones": [
+      "Retraso al inicio",
+      "Posición inicial",
+      "Ruta",
+      "Número de ciclos",
+      "Dónde hacen PARK"
+     ]
+    },
+    {
+     "id": "localizacion",
+     "pregunta": "¿Cómo se ubica el robot?",
+     "tipo": "varias",
+     "nivel": "completa",
+     "origen": "agregado",
+     "opciones": [
+      "Odometría",
+      "AprilTags",
+      "IMU",
+      "Encoders de las llantas",
+      "Solo tiempo"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "teleop",
+   "titulo": "TeleOp y ciclos",
+   "campos": [
+    {
+     "id": "teleop_enfoque",
+     "pregunta": "¿En qué se enfocan durante el TeleOp?",
+     "tipo": "varias",
+     "nivel": "rapida",
+     "origen": "pedido",
+     "opciones": [
+      "Muchos TIPS en la HIVE",
+      "FLOWERS en el último minuto",
+      "GARDEN",
+      "Defensa",
+      "Pasarle elementos al aliado"
+     ]
+    },
+    {
+     "id": "ciclos_partido",
+     "pregunta": "¿Cuántos ciclos hacen por partido?",
+     "tipo": "numero",
+     "nivel": "rapida",
+     "origen": "pedido",
+     "min": 0,
+     "ayuda": "1 ciclo = una tanda de hasta 4 pelotas lanzadas. Cuenta la tanda aunque alguna falle."
+    },
+    {
+     "id": "ciclo_segundos",
+     "pregunta": "¿Cuánto tarda un ciclo?",
+     "tipo": "numero",
+     "nivel": "completa",
+     "origen": "agregado",
+     "min": 0,
+     "unidades": [
+      "s"
+     ],
+     "guardar_en": "s"
+    },
+    {
+     "id": "ciclos_complicaciones",
+     "pregunta": "¿Qué les complica los ciclos?",
+     "tipo": "varias",
+     "nivel": "rapida",
+     "origen": "pedido",
+     "opciones": [
+      "Encontrar pelotas",
+      "Se atora el intake",
+      "El shooter tarda en llegar a velocidad",
+      "Fallan tiros",
+      "Tráfico / defensa",
+      "Se acaba la batería",
+      "Nada",
+      "Otro"
+     ]
+    },
+    {
+     "id": "ciclos_complicaciones_detalle",
+     "pregunta": "Cuenta más de esa complicación",
+     "tipo": "texto_largo",
+     "nivel": "completa",
+     "origen": "pedido"
+    },
+    {
+     "id": "teleop_park",
+     "pregunta": "¿Terminan en PARK?",
+     "tipo": "opcion",
+     "nivel": "completa",
+     "origen": "agregado",
+     "opciones": [
+      "Siempre",
+      "A veces",
+      "No"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "estrategia",
+   "titulo": "Estrategia y premios",
+   "campos": [
+    {
+     "id": "estrategia",
+     "pregunta": "¿Cuál es su estrategia de partido?",
+     "tipo": "texto_largo",
+     "nivel": "rapida",
+     "origen": "pedido"
+    },
+    {
+     "id": "aliado_ideal",
+     "pregunta": "¿Qué buscan en un aliado?",
+     "tipo": "texto_largo",
+     "nivel": "completa",
+     "origen": "agregado"
+    },
+    {
+     "id": "premios",
+     "pregunta": "¿A qué premios aspiran?",
+     "tipo": "varias",
+     "nivel": "completa",
+     "origen": "pedido",
+     "opciones": [
+      "Inspire",
+      "Think",
+      "Connect",
+      "Reach",
+      "Sustain",
+      "Innovate",
+      "Control",
+      "Design",
+      "Judges' Choice",
+      "Winning Alliance"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "confiabilidad",
+   "titulo": "Problemas y confiabilidad",
+   "campos": [
+    {
+     "id": "problemas_mecanismos",
+     "pregunta": "¿Han tenido problemas con sus mecanismos?",
+     "tipo": "texto_largo",
+     "nivel": "rapida",
+     "origen": "pedido",
+     "ayuda": "Pregúntalo con amabilidad y ofrece ayuda. Si no quieren contestar, déjalo vacío."
+    },
+    {
+     "id": "mecanismo_problema",
+     "pregunta": "¿Cuál mecanismo falla más?",
+     "tipo": "varias",
+     "nivel": "rapida",
+     "origen": "pedido",
+     "opciones": [
+      "Chasis",
+      "Intake",
+      "Transfer",
+      "Shooter",
+      "Torreta",
+      "FLOWER",
+      "Electrónica",
+      "Conexión",
+      "Ninguno"
+     ]
+    },
+    {
+     "id": "refacciones",
+     "pregunta": "¿Traen refacciones de lo que más falla?",
+     "tipo": "si_no",
+     "nivel": "completa",
+     "origen": "agregado"
+    },
+    {
+     "id": "baterias",
+     "pregunta": "¿Cuántas baterías traen?",
+     "tipo": "numero",
+     "nivel": "completa",
+     "origen": "agregado",
+     "min": 0
+    },
+    {
+     "id": "primera_competencia",
+     "pregunta": "¿Es su primera competencia?",
+     "tipo": "si_no",
+     "nivel": "completa",
+     "origen": "agregado"
+    },
+    {
+     "id": "notas",
+     "pregunta": "Notas del scout",
+     "tipo": "texto_largo",
+     "nivel": "rapida",
+     "origen": "agregado"
+    }
+   ]
+  }
+ ],
+ "puntajes": {
+  "nota": "Lista de registros, no campos sueltos. Se pueden guardar varios por equipo.",
+  "campos": {
+   "contexto": [
+    "practica_solo",
+    "practica_con_aliado",
+    "partido_oficial"
+   ],
+   "puntos_sin_fouls": "entero o vacío",
+   "puntos_con_fouls": "entero o vacío; incluye los puntos por faltas del rival",
+   "puntos_auto": "entero o vacío",
+   "puntos_teleop": "entero o vacío",
+   "fuente": [
+    "lo_dijo_el_equipo",
+    "lo_vimos",
+    "oficial"
+   ],
+   "evento": "opcional",
+   "fecha": "opcional"
+  },
+  "maximos_que_muestra_la_ficha": [
+   "Máximo solo, sin fouls",
+   "Máximo solo, con fouls",
+   "Máximo con aliado, sin fouls",
+   "Máximo con aliado, con fouls",
+   "Máximo en autónomo",
+   "Máximo en TeleOp"
+  ]
+ },
+ "observacion_partido": {
+  "nota": "Se llena viendo UN robot en UN partido.",
+  "campos": [
+   {
+    "id": "se_presento",
+    "tipo": "si_no"
+   },
+   {
+    "id": "auto_leave",
+    "tipo": "si_no"
+   },
+   {
+    "id": "auto_park",
+    "tipo": "si_no"
+   },
+   {
+    "id": "auto_ciclos",
+    "tipo": "numero"
+   },
+   {
+    "id": "auto_funciono",
+    "tipo": "opcion",
+    "opciones": [
+     "Completo",
+     "A medias",
+     "No se movió"
+    ]
+   },
+   {
+    "id": "teleop_ciclos",
+    "tipo": "numero"
+   },
+   {
+    "id": "pelotas_lanzadas",
+    "tipo": "numero"
+   },
+   {
+    "id": "pelotas_dentro",
+    "tipo": "numero"
+   },
+   {
+    "id": "tips_alianza_auto",
+    "tipo": "numero",
+    "ayuda": "Los TIPS son de la alianza, no de un solo robot."
+   },
+   {
+    "id": "tips_alianza_teleop",
+    "tipo": "numero"
+   },
+   {
+    "id": "flower_nectar",
+    "tipo": "numero"
+   },
+   {
+    "id": "flower_pollen",
+    "tipo": "numero"
+   },
+   {
+    "id": "garden",
+    "tipo": "numero"
+   },
+   {
+    "id": "teleop_park",
+    "tipo": "si_no"
+   },
+   {
+    "id": "defensa",
+    "tipo": "opcion",
+    "opciones": [
+     "No hizo",
+     "Hizo defensa",
+     "Lo defendieron"
+    ]
+   },
+   {
+    "id": "fallas",
+    "tipo": "varias",
+    "opciones": [
+     "Se detuvo",
+     "Se desconectó",
+     "Se atoró",
+     "Se le cayó una pieza",
+     "Se volcó"
+    ]
+   },
+   {
+    "id": "faltas_minor",
+    "tipo": "numero"
+   },
+   {
+    "id": "faltas_major",
+    "tipo": "numero"
+   },
+   {
+    "id": "manejo",
+    "tipo": "escala_1_5"
+   },
+   {
+    "id": "notas",
+    "tipo": "texto_largo"
+   }
+  ]
+ }
+}

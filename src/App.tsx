@@ -1,0 +1,35 @@
+import { useLiveQuery } from 'dexie-react-hooks'
+import { Navigate, Route, Routes } from 'react-router'
+import { AvisoVersion } from './componentes/AvisoVersion'
+import { Marco } from './componentes/Marco'
+import { bd } from './datos/bd'
+import { Bienvenida } from './pantallas/Bienvenida'
+import { Inicio } from './pantallas/Inicio'
+import { Mas } from './pantallas/Mas'
+import { Proximamente } from './pantallas/Proximamente'
+
+export function App() {
+  // undefined = todavía leyendo; null = dispositivo nuevo
+  const ajustes = useLiveQuery(async () => (await bd.ajustes.get('este')) ?? null)
+  if (ajustes === undefined) return null
+
+  return (
+    <>
+      <AvisoVersion />
+      {ajustes === null ? (
+        <Bienvenida />
+      ) : (
+        <Routes>
+          <Route element={<Marco />}>
+            <Route index element={<Inicio ajustes={ajustes} />} />
+            <Route path="equipos" element={<Proximamente titulo="Equipos" texto="Aquí vas a registrar a los equipos del evento y llenar su ficha." />} />
+            <Route path="camara" element={<Proximamente titulo="Cámara" texto="Aquí vas a tomar fotos y videos cortos de los robots." />} />
+            <Route path="partidos" element={<Proximamente titulo="Partidos" texto="Aquí vas a apuntar con botones lo que hace un robot en cada partido." />} />
+            <Route path="mas" element={<Mas />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Route>
+        </Routes>
+      )}
+    </>
+  )
+}

@@ -1,0 +1,16 @@
+node_modules/
+dist/
+dev-dist/
+test-results/
+playwright-report/
+.vercel/
+.claude/
+
+# Datos reales de scouting: nunca se suben
+*.sacbe
+*.csv
+.env*
+
+# Material interno del equipo
+MEGAPROMPT.md
+contexto/equipo_y_evento.md

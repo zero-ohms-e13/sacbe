@@ -1,0 +1,94 @@
+{
+ "juego": "BIOBUZZ",
+ "temporada": "FTC 2026-2027",
+ "fuente": "Competition Manual TU13 y Team Updates hasta TU15 (24 dic 2026)",
+ "tiempos_s": {
+  "auto": 30,
+  "transicion": 8,
+  "teleop": 120,
+  "flower_abre_restando": 60
+ },
+ "elementos": {
+  "pollen": 40,
+  "nectar_por_color": 8,
+  "max_controlados": 4
+ },
+ "puntos": {
+  "auto": {
+   "leave": 3,
+   "park": 5,
+   "tip": 20
+  },
+  "teleop": {
+   "park": 5,
+   "tip": 20,
+   "elemento_en_cell_arriba": 2,
+   "bottom_nectar_bonus": 5,
+   "elemento_en_flower_propia": 2,
+   "elemento_en_garden": 1
+  }
+ },
+ "faltas_al_rival": {
+  "minor": 5,
+  "major": 20
+ },
+ "rp": {
+  "win": 3,
+  "tie": 1,
+  "swarm": {
+   "puntos_leave_park": 16,
+   "rp": 1
+  },
+  "pollinator1": {
+   "tips": 4,
+   "rp": 1
+  },
+  "pollinator2": {
+   "tips": 7,
+   "rp": 1
+  },
+  "regional_championship": "mismos umbrales (TU10)",
+  "first_championship": "por anunciar"
+ },
+ "orden_ranking": [
+  "Promedio de RP",
+  "Promedio de puntos de alianza sin fouls",
+  "Promedio de TIPS",
+  "Promedio de puntos AUTO",
+  "Sorteo"
+ ],
+ "alianzas_playoff": [
+  {
+   "equipos": [
+    4,
+    10
+   ],
+   "alianzas": 2
+  },
+  {
+   "equipos": [
+    11,
+    20
+   ],
+   "alianzas": 4
+  },
+  {
+   "equipos": [
+    21,
+    40
+   ],
+   "alianzas": 6
+  },
+  {
+   "equipos": [
+    41,
+    64
+   ],
+   "alianzas": 8
+  }
+ ],
+ "notas": [
+  "El manual no da un número fijo de pelotas por TIP: no lo inventes, se mide.",
+  "FLOWER: el dueño es quien tiene el NECTAR más arriba. El dueño cobra todos los elementos."
+ ]
+}

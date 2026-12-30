@@ -1,0 +1,93 @@
+@import 'tailwindcss';
+
+@theme inline {
+  --font-titulo: 'Chakra Petch', sans-serif;
+  --font-sans: 'IBM Plex Sans', sans-serif;
+  --color-fondo: var(--fondo);
+  --color-superficie: var(--superficie);
+  --color-texto: var(--texto);
+  --color-suave: var(--suave);
+  --color-borde: var(--borde);
+  --color-titulo: var(--titulo);
+  --color-acento: var(--acento);
+  --color-error: var(--error);
+  --color-vino: #590202;
+  --color-crema: #f3e2c1;
+}
+
+:root {
+  color-scheme: light;
+  --fondo: #fbf4e6;
+  --superficie: #fffaf0;
+  --texto: #2a1a12;
+  --suave: #6b5040;
+  --borde: #cdb48c;
+  --titulo: #590202;
+  --acento: #9a590c;
+  --error: #a11212;
+}
+
+:root[data-tema='oscuro'] {
+  color-scheme: dark;
+  --fondo: #1a100b;
+  --superficie: #2a1a12;
+  --texto: #f3e2c1;
+  --suave: #cdb48c;
+  --borde: #6b5040;
+  --titulo: #f3e2c1;
+  --acento: #d9923f;
+  --error: #ff9c8a;
+}
+
+@layer base {
+  body {
+    background: var(--fondo);
+    color: var(--texto);
+    font-family: var(--font-sans);
+    -webkit-tap-highlight-color: transparent;
+  }
+  h1, h2, h3 {
+    font-family: var(--font-titulo);
+    font-weight: 600;
+    color: var(--titulo);
+    text-wrap: balance;
+  }
+  :focus-visible {
+    outline: 3px solid var(--acento);
+    outline-offset: 2px;
+  }
+}
+
+@utility boton {
+  display: inline-flex;
+  min-height: 56px;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 10px;
+  border: 2px solid var(--borde);
+  padding: 0 1.25rem;
+  font-size: 1.125rem;
+  font-weight: 600;
+  touch-action: manipulation;
+  &:disabled { opacity: 0.55; }
+}
+
+@utility boton-principal {
+  background: #590202;
+  border-color: #590202;
+  color: #f3e2c1;
+  :root[data-tema='oscuro'] & { border-color: #f3e2c1; }
+}
+
+/* Opción elegida: además del color lleva una marca, para no depender solo del color. */
+@utility opcion {
+  background: var(--superficie);
+  &[aria-checked='true'] {
+    background: #590202;
+    border-color: #590202;
+    color: #f3e2c1;
+  }
+  &[aria-checked='true']::before { content: '✓'; }
+  :root[data-tema='oscuro'] &[aria-checked='true'] { border-color: #f3e2c1; }
+}
