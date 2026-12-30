@@ -705,19 +705,30 @@
   "campos": [
    {
     "id": "se_presento",
-    "tipo": "si_no"
+    "tipo": "si_no",
+    "pregunta": "¿Se presentó?",
+    "corto": "Se presentó"
    },
    {
     "id": "auto_leave",
-    "tipo": "si_no"
+    "tipo": "si_no",
+    "pregunta": "¿Hizo LEAVE en autónomo?",
+    "corto": "LEAVE",
+    "al_cerrar": "No"
    },
    {
     "id": "auto_park",
-    "tipo": "si_no"
+    "tipo": "si_no",
+    "pregunta": "¿Hizo PARK en autónomo?",
+    "corto": "PARK en AUTO",
+    "al_cerrar": "No"
    },
    {
     "id": "auto_ciclos",
-    "tipo": "numero"
+    "tipo": "numero",
+    "pregunta": "Ciclos en autónomo",
+    "corto": "Ciclos en AUTO",
+    "al_cerrar": "Ninguno"
    },
    {
     "id": "auto_funciono",
@@ -726,44 +737,70 @@
      "Completo",
      "A medias",
      "No se movió"
-    ]
+    ],
+    "pregunta": "¿Cómo le salió el autónomo?",
+    "corto": "Autónomo"
    },
    {
     "id": "teleop_ciclos",
-    "tipo": "numero"
+    "tipo": "numero",
+    "pregunta": "Ciclos en TeleOp",
+    "corto": "Ciclos en TeleOp",
+    "al_cerrar": "Ninguno"
    },
    {
     "id": "pelotas_lanzadas",
-    "tipo": "numero"
+    "tipo": "numero",
+    "pregunta": "Pelotas que lanzó en todo el partido",
+    "corto": "Lanzadas"
    },
    {
     "id": "pelotas_dentro",
-    "tipo": "numero"
+    "tipo": "numero",
+    "pregunta": "Pelotas que entraron en todo el partido",
+    "corto": "Dentro"
    },
    {
     "id": "tips_alianza_auto",
     "tipo": "numero",
-    "ayuda": "Los TIPS son de la alianza, no de un solo robot."
+    "ayuda": "Los TIPS son de la alianza, no de un solo robot.",
+    "pregunta": "TIPS de su alianza en autónomo",
+    "corto": "TIPS de su alianza en AUTO"
    },
    {
     "id": "tips_alianza_teleop",
-    "tipo": "numero"
+    "tipo": "numero",
+    "pregunta": "TIPS de su alianza en TeleOp",
+    "corto": "TIPS de su alianza en TeleOp",
+    "ayuda": "Los TIPS son de la alianza, no de un solo robot."
    },
    {
     "id": "flower_nectar",
-    "tipo": "numero"
+    "tipo": "numero",
+    "pregunta": "NECTAR que metió en la FLOWER",
+    "corto": "NECTAR en FLOWER",
+    "al_cerrar": "Ninguno"
    },
    {
     "id": "flower_pollen",
-    "tipo": "numero"
+    "tipo": "numero",
+    "pregunta": "POLLEN que metió en la FLOWER",
+    "corto": "POLLEN en FLOWER",
+    "al_cerrar": "Ninguno"
    },
    {
     "id": "garden",
-    "tipo": "numero"
+    "tipo": "numero",
+    "pregunta": "Pelotas que dejó en el GARDEN",
+    "corto": "GARDEN",
+    "al_cerrar": "Ninguna"
    },
    {
     "id": "teleop_park",
-    "tipo": "si_no"
+    "tipo": "si_no",
+    "pregunta": "¿Hizo PARK al final?",
+    "corto": "PARK al final",
+    "al_cerrar": "No"
    },
    {
     "id": "defensa",
@@ -772,36 +809,57 @@
      "No hizo",
      "Hizo defensa",
      "Lo defendieron"
-    ]
+    ],
+    "pregunta": "¿Hubo defensa?",
+    "corto": "Defensa"
    },
    {
     "id": "fallas",
     "tipo": "varias",
     "opciones": [
+     "Ninguna",
      "Se detuvo",
      "Se desconectó",
      "Se atoró",
      "Se le cayó una pieza",
      "Se volcó"
-    ]
+    ],
+    "pregunta": "¿Tuvo alguna falla?",
+    "corto": "Fallas",
+    "al_cerrar": "Ninguna",
+    "exclusiva": "Ninguna"
    },
    {
     "id": "faltas_minor",
-    "tipo": "numero"
+    "tipo": "numero",
+    "pregunta": "Faltas MINOR que cometió",
+    "corto": "Faltas MINOR",
+    "al_cerrar": "Ninguna"
    },
    {
     "id": "faltas_major",
-    "tipo": "numero"
+    "tipo": "numero",
+    "pregunta": "Faltas MAJOR que cometió",
+    "corto": "Faltas MAJOR",
+    "al_cerrar": "Ninguna"
    },
    {
     "id": "manejo",
-    "tipo": "escala_1_5"
+    "tipo": "numero",
+    "pregunta": "¿Qué tan bien lo manejaron?",
+    "corto": "Manejo",
+    "min": 1,
+    "max": 5,
+    "ayuda": "1: le costó mucho. 5: muy bien."
    },
    {
     "id": "notas",
-    "tipo": "texto_largo"
+    "tipo": "texto_largo",
+    "pregunta": "Notas del robot",
+    "corto": "Notas"
    }
-  ]
+  ],
+  "al_cerrar": "Lo que quedó sin tocar se pregunta al terminar: este texto guarda 0, No o Ninguna. \"No lo vi\" lo deja vacío."
  },
  "terminos": [
   {

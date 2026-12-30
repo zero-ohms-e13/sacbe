@@ -8,6 +8,7 @@ import { bd } from '../datos/bd'
 import { equiposDelEvento } from '../datos/equipos'
 import { AvisoMedio, guardarArchivo, guardarEnlace, guardarFoto, guardarVideo, SEGUNDOS } from '../datos/medios'
 import type { Ajustes } from '../datos/tipos'
+import { nombrePartido } from '../logica/partidos'
 
 export function Camara({ ajustes }: { ajustes: Ajustes }) {
   const [busqueda, setBusqueda] = useSearchParams()
@@ -19,10 +20,12 @@ export function Camara({ ajustes }: { ajustes: Ajustes }) {
   const archivos = useRef<HTMLInputElement>(null)
   const datos = useLiveQuery(async () => {
     const espacio = (await bd.espacios.get(ajustes.espacio_id))!
-    return { propio: (await bd.equipos.where('numero').equals(espacio.numero).first())!, lista: await equiposDelEvento(bd, ajustes) }
-  }, [ajustes])
+    return { propio: (await bd.equipos.where('numero').equals(espacio.numero).first())!, lista: await equiposDelEvento(bd, ajustes), partido: await bd.partidos.get(busqueda.get('partido') ?? '') }
+  }, [ajustes, busqueda])
   if (!datos) return null
-  const equipo = [datos.propio, ...datos.lista].find((e) => e.numero === numero)
+  const { partido } = datos
+  const encontrado = [datos.propio, ...datos.lista].find((e) => e.numero === numero)
+  const equipo = encontrado && { ...encontrado, partido_id: partido?.id ?? null }
 
   async function guardar(tarea: Promise<void>, bien: string) {
     try {
@@ -60,6 +63,9 @@ export function Camara({ ajustes }: { ajustes: Ajustes }) {
 
       {equipo && (
         <>
+          {partido && (
+            <p className="mt-4 text-lg">Se guarda con <strong>{nombrePartido(partido)}</strong>. <Link to={`/partidos/${partido.id}/${equipo.numero}`} className="inline-flex min-h-11 items-center font-semibold underline">Volver al partido</Link></p>
+          )}
           <p className="mt-4 max-w-prose text-lg"><strong>Pide permiso y enfoca el robot, no a las personas.</strong> Está prohibido grabar la entrevista con los jueces.</p>
           <div className="mt-4">
             {abierta ? (

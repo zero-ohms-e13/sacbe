@@ -53,3 +53,14 @@ Las decisiones acordadas con el coach (D1 a D15) están en [PLAN.md](PLAN.md). A
 - **El respaldo no lleva el PIN.** Se crea otro en el dispositivo nuevo.
 - **Primero se prepara el archivo y luego se guarda**, en dos toques: el navegador solo deja compartir justo después de un toque.
 - **El selector de archivos no filtra por tipo**, porque Android no conoce `.sacbe` y los escondería.
+
+## 30 de diciembre de 2026: parte 4, partidos
+
+- **Un partido sin terminar no entra a los promedios.** Un conteo a medias parecería el total.
+- **Los botones de FLOWER están siempre en su lugar** y un texto dice cuándo se abre (el plan decía que aparecían). Así nada se mueve bajo el dedo a medio partido, y sirven aunque el cronómetro arranque tarde.
+- **El tablero va sin el menú de abajo**, para no salirse por error. La pantalla no se apaga mientras corre el tiempo.
+- **El tiempo se calcula con la hora de inicio guardada:** si la app se cierra, sigue donde iba. Deshacer sí se pierde al cerrar; para eso están − y +.
+- **Los TIPS no se preguntan al terminar** ni entran a los promedios: son de la alianza, y "todo lo demás: ninguno" pondría un cero falso.
+- **Un robot que no estaba en la lista** se agrega al evento al empezar a observarlo, no al escribir su número, para que un error de dedo no llene la lista.
+- **La elección del coach** de cuál observación cuenta se guarda en la propia observación (`principal`, con su hora) y viaja en los archivos.
+- **Un partido corregido no se duplica** si llega otra vez el archivo de un scout con el número viejo.

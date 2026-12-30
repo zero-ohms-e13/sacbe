@@ -58,6 +58,7 @@ export interface Resumen {
   fotos: number
   videos: number
   partidos: number
+  observaciones: number
   contactos: number
   diferencias: (Diferencia & { numero: number })[]
   relojAdelantado: boolean
@@ -75,7 +76,7 @@ function sinValores({ valores: _, ...r }: Version): Rastro { return r }
 export async function juntar(bd: BaseSacbe, { contenido, logos, medios }: Leido, ahora = new Date()): Promise<Resumen> {
   const t = contenido.tablas
   const resumen: Resumen = {
-    equipos: 0, fichasNuevas: 0, fichasActualizadas: 0, puntajes: 0, fotos: 0, videos: 0, partidos: 0, contactos: 0, diferencias: [],
+    equipos: 0, fichasNuevas: 0, fichasActualizadas: 0, puntajes: 0, fotos: 0, videos: 0, partidos: 0, observaciones: 0, contactos: 0, diferencias: [],
     relojAdelantado: new Date(contenido.creado_at).getTime() > ahora.getTime() + 10 * 60_000,
   }
   await bd.transaction('rw', bd.tables, async () => {
@@ -143,6 +144,8 @@ export async function juntar(bd: BaseSacbe, { contenido, logos, medios }: Leido,
     for (const p of t.partidos) {
       if (!eventos.has(p.evento_id)) continue
       const previo = await bd.partidos.where('[espacio_id+evento_id+tipo+numero]').equals([ajustes.espacio_id, p.evento_id, p.tipo, p.numero]).first()
+        // El mismo partido con el número corregido en uno de los dos dispositivos.
+        ?? await bd.partidos.get(p.id)
       partidoLocal.set(p.id, previo?.id ?? p.id)
       if (!previo) {
         await bd.partidos.add({ ...p, espacio_id: ajustes.espacio_id })
@@ -159,9 +162,11 @@ export async function juntar(bd: BaseSacbe, { contenido, logos, medios }: Leido,
       const previa = await bd.observaciones.where('[partido_id+equipo_id+dispositivo]').equals([partido_id, o.equipo_id, o.dispositivo]).first()
       if (!previa) {
         await bd.observaciones.add({ ...o, partido_id })
+        resumen.observaciones++
         continue
       }
-      const { version } = fusionar(conRastro(previa.datos, previa), conRastro(o.datos, o))
+      const { version, cambio } = fusionar(conRastro(previa.datos, previa), conRastro(o.datos, o))
+      if (cambio) resumen.observaciones++
       await bd.observaciones.put({ ...previa, ...sinValores(version), datos: version.valores })
     }
 

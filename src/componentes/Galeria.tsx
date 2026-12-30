@@ -4,6 +4,7 @@ import { tamano } from '../datos/almacenamiento'
 import { bd } from '../datos/bd'
 import { leerMedios, quitarMedio } from '../datos/medios'
 import type { Ajustes, Equipo, Medio } from '../datos/tipos'
+import { nombrePartido } from '../logica/partidos'
 import { usarUrl } from './usarUrl'
 
 export function Galeria({ ajustes, equipo }: { ajustes: Ajustes; equipo: Pick<Equipo, 'id' | 'numero'> }) {
@@ -44,6 +45,7 @@ function Visor({ medio, alCerrar }: { medio: Medio; alCerrar: () => void }) {
   const ventana = useRef<HTMLDialogElement>(null)
   const [confirmar, setConfirmar] = useState(false)
   const url = usarUrl(medio.blob)
+  const partido = useLiveQuery(() => bd.partidos.get(medio.partido_id ?? ''), [medio.partido_id])
   useEffect(() => ventana.current!.showModal(), [])
   return (
     <dialog ref={ventana} onClose={alCerrar} aria-label={medio.tipo === 'foto' ? 'Foto' : 'Video'}
@@ -52,7 +54,7 @@ function Visor({ medio, alCerrar }: { medio: Medio; alCerrar: () => void }) {
       {url && medio.tipo === 'foto' && <img src={url} alt="Foto del robot" className="mx-auto max-h-[68dvh] object-contain" />}
       {url && medio.tipo === 'video' && <video src={url} controls playsInline className="mx-auto max-h-[68dvh]" />}
       <p className="mt-3 text-base text-suave">
-        {[medio.autor, new Date(medio.creado_at).toLocaleString('es-MX', { dateStyle: 'medium', timeStyle: 'short' }), medio.blob && tamano(medio.blob.size)].filter(Boolean).join(' · ')}
+        {[partido && nombrePartido(partido), medio.autor, new Date(medio.creado_at).toLocaleString('es-MX', { dateStyle: 'medium', timeStyle: 'short' }), medio.blob && tamano(medio.blob.size)].filter(Boolean).join(' · ')}
       </p>
       <div className="mt-3 flex gap-2">
         {confirmar ? (

@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { Logo, Placa } from '../componentes/Placa'
 import { Contactos } from '../componentes/Contactos'
+import { EnPartidos } from '../componentes/EnPartidos'
 import { Galeria } from '../componentes/Galeria'
 import { Puntajes } from '../componentes/Puntajes'
 import { ResumenFicha } from '../componentes/ResumenFicha'
@@ -66,6 +67,9 @@ export function PerfilEquipo({ ajustes }: { ajustes: Ajustes }) {
           </Link>
         </div>
         {respuestas ? <div className="mt-6"><ResumenFicha datos={respuestas.datos} historial={respuestas.historial} /></div> : <p className="mt-3 text-lg text-suave">Sin preguntar todavía.</p>}
+
+        <h2 className="mt-12 mb-3 text-3xl">Lo que vimos en partidos</h2>
+        <EnPartidos ajustes={ajustes} equipoId={equipo.id} />
 
         <h2 className="mt-12 mb-3 text-3xl">Puntajes</h2>
         <Puntajes ajustes={ajustes} equipo={equipo} />

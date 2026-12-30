@@ -48,12 +48,13 @@ export function duracionDe(video: Blob): Promise<number> {
   }).finally(() => URL.revokeObjectURL(url))
 }
 
-type EquipoCorto = Pick<Equipo, 'id' | 'numero'>
+/** De qué robot es y, si se tomó en un partido, de cuál. */
+type EquipoCorto = Pick<Equipo, 'id' | 'numero'> & { partido_id?: string | null }
 
 async function agregar(bd: BaseSacbe, ajustes: Ajustes, equipo: EquipoCorto, datos: Pick<Medio, 'tipo' | 'blob' | 'enlace'>) {
   await bd.medios.add({
     ...datos, id: crypto.randomUUID(), espacio_id: ajustes.espacio_id, equipo_id: equipo.id,
-    evento_id: await eventoDeFicha(bd, ajustes, equipo.numero), partido_id: null, ruta: null, nota: null,
+    evento_id: await eventoDeFicha(bd, ajustes, equipo.numero), partido_id: equipo.partido_id ?? null, ruta: null, nota: null,
     autor: autorDe(ajustes), dispositivo: ajustes.dispositivo, creado_at: new Date().toISOString(),
   })
 }

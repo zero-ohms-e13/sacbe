@@ -25,10 +25,27 @@ export const esquemaCampo = z
     message: 'Una pregunta de opciones necesita opciones',
   })
 
+/** Lo que se anota viendo un robot en un partido. */
+const esquemaCampoPartido = z.object({
+  id: z.string(),
+  pregunta: z.string(),
+  /** Nombre para los botones y resúmenes. */
+  corto: z.string(),
+  tipo: z.enum(['opcion', 'varias', 'numero', 'texto_largo', 'si_no']),
+  opciones: z.array(z.string()).optional(),
+  exclusiva: z.string().optional(),
+  ayuda: z.string().optional(),
+  min: z.number().optional(),
+  max: z.number().optional(),
+  /** Si quedó sin tocar, se pregunta al terminar. Este texto guarda 0, No o la opción exclusiva. */
+  al_cerrar: z.string().optional(),
+})
+
 export const esquemaFicha = z.object({
   version: z.string(),
   grupos: z.array(z.object({ id: z.string(), titulo: z.string(), campos: z.array(esquemaCampo) })),
   terminos: z.array(z.object({ formas: z.array(z.string()).min(1), explicacion: z.string() })),
+  observacion_partido: z.object({ campos: z.array(esquemaCampoPartido) }),
 })
 
 export const esquemaPuntuacion = z.object({
@@ -44,5 +61,6 @@ export const esquemaPuntuacion = z.object({
 })
 
 export type Campo = z.infer<typeof esquemaCampo>
+export type CampoPartido = z.infer<typeof esquemaCampoPartido>
 export type Termino = z.infer<typeof esquemaFicha>['terminos'][number]
 export type Ficha = z.infer<typeof esquemaFicha>

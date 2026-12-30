@@ -162,6 +162,7 @@ function Recibido({ nombre, resumen: r, error }: { nombre: string; resumen?: Res
     cuantos(r.fichasActualizadas, 'ficha actualizada', 'fichas actualizadas'),
     cuantos(r.puntajes, 'puntaje', 'puntajes'),
     cuantos(r.partidos, 'partido', 'partidos'),
+    cuantos(r.observaciones, 'robot visto en partido', 'robots vistos en partidos'),
     cuantos(r.fotos, 'foto', 'fotos'),
     cuantos(r.videos, 'video', 'videos'),
     cuantos(r.contactos, 'contacto', 'contactos'),

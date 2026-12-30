@@ -5,10 +5,12 @@ import { BotonRespuesta } from './BotonRespuesta'
 import { ConTerminos } from './Globo'
 import { MapaCampo } from './MapaCampo'
 
+/** Sirve para la ficha y para lo que se anota de un partido. */
+type CampoPregunta = Omit<Campo, 'nivel' | 'origen' | 'mostrar_si'>
 type Responder = (campo: string, cambio: (previo: unknown) => unknown) => void
 
 /** Una pregunta de la ficha, dibujada según su tipo. Guarda con cada toque. */
-export function Pregunta({ campo, datos, responder }: { campo: Campo; datos: Record<string, unknown>; responder: Responder }) {
+export function Pregunta({ campo, datos, responder }: { campo: CampoPregunta; datos: Record<string, unknown>; responder: Responder }) {
   const id = useId()
   const valor = datos[campo.id]
   const lista = Array.isArray(valor) ? (valor as string[]) : []
@@ -85,7 +87,7 @@ function Texto({ valor, guardar, etiquetas, largo }: {
 
 /** −  número  +. Vacío no es 0: el primer toque en − guarda 0. */
 function Contador({ campo, valor, cambiar, etiquetas }: {
-  campo: Campo; valor: unknown; cambiar: (c: (p: unknown) => unknown) => void; etiquetas: Etiquetas
+  campo: CampoPregunta; valor: unknown; cambiar: (c: (p: unknown) => unknown) => void; etiquetas: Etiquetas
 }) {
   const minimo = campo.min ?? 0
   const mover = (paso: number) => cambiar((p) => (typeof p === 'number' ? Math.max(p + paso, minimo) : Math.max(paso, minimo)))
@@ -101,7 +103,7 @@ function Contador({ campo, valor, cambiar, etiquetas }: {
 }
 
 function NumeroEscrito({ campo, valor, guardar, etiquetas }: {
-  campo: Campo; valor: unknown; guardar: (v: number | undefined) => void; etiquetas: Etiquetas
+  campo: CampoPregunta; valor: unknown; guardar: (v: number | undefined) => void; etiquetas: Etiquetas
 }) {
   const [texto, setTexto] = useState(typeof valor === 'number' ? String(valor) : '')
   const [unidad, setUnidad] = useState(campo.unidades?.[0])

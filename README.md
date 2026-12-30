@@ -2,7 +2,7 @@
 
 App de scouting y directorio de equipos de FTC, hecha por Zero-Ohms Robotics (FTC 39538). Funciona sin internet y se instala como app en Android.
 
-**Estado:** en construcción. Ya se puede armar la lista de equipos del evento, llenar la ficha de cada robot, tomar fotos y videos, guardar puntajes, juntar los datos de varios dispositivos y hacer respaldos, todo sin internet. Faltan partidos y comparar.
+**Estado:** en construcción. Ya se puede armar la lista de equipos del evento, llenar la ficha de cada robot, tomar fotos y videos, guardar puntajes, observar partidos con cronómetro y ver promedios, juntar los datos de varios dispositivos y hacer respaldos, todo sin internet. Falta comparar y elegir alianzas.
 
 **Dirección:** https://sacbeftc.vercel.app
 
@@ -53,6 +53,15 @@ Cuando hay una versión nueva, la app avisa y tú decides cuándo actualizar.
 - **Coach** ve todo. **Scout** solo captura; sus datos se guardan como "Scout 1", nunca con nombres.
 - El PIN de 4 números evita miradas en un dispositivo compartido. **No es seguridad fuerte** y no cifra los datos.
 - Si se olvida, se borran solo las estrellas, notas y alianzas del coach. El scouting se queda.
+
+## Observar un partido
+
+1. En **Partidos**, agrega el partido y toca el número del robot. Cada scout sigue a **un solo robot**.
+2. Toca **Empezar** cuando arranque. El tablero cambia solo de AUTO a TeleOp y avisa cuando se abre la FLOWER.
+3. Cada vez que lance, toca cuántas entraron. Eso cuenta 1 ciclo y 4 lanzadas; si lanzó menos, corrígelo ahí mismo. **Deshacer** quita el último toque.
+4. Al terminar, contesta lo que quedó sin tocar. "No lo vi" no cuenta en el promedio; "Ninguno" cuenta como 0.
+
+Los promedios salen en el perfil del equipo y dicen en cuántos partidos se basan. Un partido sin terminar no cuenta. Si dos scouts vieron al mismo robot, cuenta una sola observación y el coach puede cambiar cuál.
 
 ## Pasar datos y respaldar
 
