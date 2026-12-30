@@ -44,7 +44,7 @@ export function Inicio({ ajustes }: { ajustes: Ajustes }) {
               <Placa numero={propio.numero} clara />
               <span className="w-full font-titulo text-xl leading-tight font-semibold break-words md:w-auto">{propio.nombre}</span>
             </Link>
-            <LogoFTC />
+            <LogoFTC sobreVino />
           </div>
           {regional ? (
             <>

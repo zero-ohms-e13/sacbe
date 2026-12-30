@@ -1,5 +1,13 @@
 @import 'tailwindcss';
 
+@custom-variant oscuro (&:where([data-tema='oscuro'], [data-tema='oscuro'] *));
+/* Computadora: pantalla ancha y con mouse. La tableta horizontal conserva el menú abajo, al alcance del pulgar. */
+@custom-variant pc {
+  @media (width >= 64rem) and (pointer: fine) {
+    @slot;
+  }
+}
+
 @theme inline {
   --font-titulo: 'Chakra Petch', sans-serif;
   --font-sans: 'IBM Plex Sans', sans-serif;
@@ -105,8 +113,8 @@
 @utility contenido {
   margin-inline: auto;
   width: 100%;
-  max-width: 56rem;
-  padding-inline: 1rem;
+  max-width: 64rem;
+  padding-inline: clamp(1rem, 3vw, 2rem);
 }
 
 @utility entrada {

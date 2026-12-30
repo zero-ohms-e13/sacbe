@@ -66,7 +66,7 @@ export function Bienvenida() {
                 <p className="font-titulo text-3xl leading-none font-semibold">Sacbé</p>
                 <p className="mt-1.5 text-base leading-tight">De Zero-Ohms Robotics,<br />FTC 39538</p>
               </div>
-              <LogoFTC />
+              <LogoFTC sobreVino />
             </div>
             <h1 className="mt-6 text-4xl text-crema">¿De qué equipo eres?</h1>
             <label htmlFor="numero" className="mt-5 block text-lg">Número de equipo</label>

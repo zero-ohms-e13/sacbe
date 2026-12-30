@@ -34,11 +34,16 @@ export function Logo({ blob, ruta, nombre, grande = false }: {
   )
 }
 
-/** Logo oficial de FTC: sin cambios, sobre blanco y siempre junto al nombre y número de un equipo registrado. */
-export function LogoFTC({ grande = false }: { grande?: boolean }) {
+/**
+ * Logo oficial de FTC, sin cambios y siempre junto al nombre y número de un equipo registrado.
+ * FIRST da una versión para fondos oscuros y otra para claros; no se intercambian.
+ */
+export function LogoFTC({ sobreVino = false }: { sobreVino?: boolean }) {
+  if (sobreVino) return <img src="/logo-ftc-oscuro.png" alt="FIRST Tech Challenge" className="w-32 shrink-0 md:w-44" />
   return (
-    <span className="inline-block shrink-0 rounded-[6px] bg-white p-2.5">
-      <img src="/logo-ftc.png" alt="FIRST Tech Challenge" className={grande ? 'w-56' : 'w-28'} />
-    </span>
+    <>
+      <img src="/logo-ftc.png" alt="FIRST Tech Challenge" className="w-56 oscuro:hidden" />
+      <img src="/logo-ftc-oscuro.png" alt="FIRST Tech Challenge" className="hidden w-56 oscuro:block" />
+    </>
   )
 }

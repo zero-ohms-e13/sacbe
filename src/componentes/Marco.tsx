@@ -17,16 +17,16 @@ const secciones = [
 export function Marco() {
   return (
     <div className="min-h-dvh">
-      <main className="pb-32">
+      <main className="pb-32 pc:pb-12 pc:pl-56">
         <Outlet />
       </main>
       <nav aria-label="Principal"
-        className="fixed inset-x-0 bottom-0 border-t-2 border-borde bg-superficie pb-[env(safe-area-inset-bottom)]">
-        <ul className="mx-auto grid max-w-4xl grid-cols-5">
+        className="fixed inset-x-0 bottom-0 border-t-2 border-borde bg-superficie pb-[env(safe-area-inset-bottom)] pc:inset-y-0 pc:right-auto pc:w-56 pc:border-t-0 pc:border-r-2 pc:pt-6">
+        <ul className="mx-auto grid max-w-4xl grid-cols-5 pc:grid-cols-1">
           {secciones.map((s) => (
             <li key={s.a}>
               <NavLink to={s.a} end={s.a === '/'}
-                className="flex min-h-16 flex-col items-center justify-center gap-0.5 border-t-4 border-transparent text-base text-suave aria-[current=page]:border-acento aria-[current=page]:font-semibold aria-[current=page]:text-titulo">
+                className="flex min-h-16 flex-col items-center justify-center gap-0.5 border-t-4 border-transparent text-base text-suave aria-[current=page]:border-acento aria-[current=page]:font-semibold aria-[current=page]:text-titulo pc:flex-row pc:justify-start pc:gap-3 pc:border-t-0 pc:border-l-4 pc:px-5 pc:text-lg pc:hover:bg-fondo">
                 {s.icono}
                 {s.nombre}
               </NavLink>

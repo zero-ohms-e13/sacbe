@@ -43,8 +43,8 @@ export function Mas() {
 
       <h2 className="mt-9 text-2xl">Acerca de Sacbé</h2>
       {/* El logo de FTC va sin cambios y junto al nombre del equipo, como pide la política de FIRST. */}
-      <div className="bisel mt-3 max-w-lg border-2 border-borde bg-white p-5 text-vino">
-        <LogoFTC grande />
+      <div className="mt-4">
+        <LogoFTC />
         <p className="mt-4 font-titulo text-xl font-semibold">Hecha por Zero-Ohms Robotics, FTC 39538</p>
       </div>
       <p className="mt-4 max-w-prose text-base text-suave">
