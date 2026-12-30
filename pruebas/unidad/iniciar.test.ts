@@ -1,11 +1,11 @@
 import { expect, test } from 'vitest'
 import { BaseSacbe } from '../../src/datos/bd'
 import { agregarAlEvento, equiposDelEvento } from '../../src/datos/equipos'
-import { esquemaInicio, iniciar } from '../../src/datos/iniciar'
+import { agregarEvento, esquemaInicio, iniciar } from '../../src/datos/iniciar'
 import { idFijo } from '../../src/logica/ids'
 
 const evento = { codigo: 'PRUEBA', nombre: 'Regional de prueba', ciudad: 'Mérida', inicio: '2027-01-15', fin: '2027-01-16' }
-const equipo = { numero: 90001, nombre: 'Equipo de prueba', primera_temporada: true, evento }
+const equipo = { numero: 90001, nombre: 'Equipo de prueba', primera_temporada: true, evento, pais: { id: 'mexico', nombre: 'México' } }
 
 test('dos dispositivos del mismo equipo comparten espacio, equipo y eventos', async () => {
   const [a, b] = [new BaseSacbe('a'), new BaseSacbe('b')]
@@ -57,4 +57,14 @@ test('un equipo no se duplica y el nuestro no sale en la lista', async () => {
   expect(await equiposDelEvento(f, otro)).toEqual([])
   await agregarAlEvento(f, otro, { numero: 90003, nombre: 'Tres' })
   expect(await f.equipos.count()).toBe(3)
+})
+
+test('agregar otro evento cambia a él y no se duplica', async () => {
+  const g = new BaseSacbe('g')
+  await iniciar(g, { ...equipo, evento: null })
+  const ajustes = (await g.ajustes.get('este'))!
+  await agregarEvento(g, ajustes, evento)
+  await agregarEvento(g, ajustes, evento)
+  expect(await g.eventos.count()).toBe(2)
+  expect((await g.eventos.get((await g.ajustes.get('este'))!.evento_id))!.codigo_first).toBe('PRUEBA')
 })

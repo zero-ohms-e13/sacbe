@@ -18,5 +18,8 @@ Las decisiones acordadas con el coach (D1 a D15) están en [PLAN.md](PLAN.md). A
 - **El catálogo no revela a quién se observa:** trae a todos los equipos de México, no solo a los que agregamos.
 - **La lista de cada regional se trae con un botón.** La del Regional Yucatán (`MXMQ`) todavía no está publicada.
 - **Los logos de equipos son los que cada equipo subió a FIRST.** Se muestran sobre blanco y sin recortar.
-- **El logo de FTC sí se usa**, a petición del coach; cambia la indicación original. La política de FIRST lo permite a un equipo registrado, sin modificarlo y junto a su nombre y número. Por eso va solo en "Acerca de", y no en el ícono ni en el encabezado.
+- **El logo de FTC sí se usa**, a petición del coach; cambia la indicación original. La política de FIRST lo permite a un equipo registrado, sin modificarlo y junto a su nombre y número. Va en la bienvenida, el Inicio y "Acerca de", siempre junto al equipo. No va en el ícono, porque ahí iría solo y modificado.
 - **Diseño:** el camino de piedras es el sacbé. Cada piedra es un día que falta o un equipo; no es adorno. Las esquinas cortadas usan `corner-shape`; en navegadores sin soporte se ven redondeadas.
+- **Equipos de todo el mundo, separados por país.** México sale primero y viene incluido. Los demás se bajan al elegirlos (Estados Unidos pesa cerca de 500 KB) y después funcionan sin internet.
+- **Los logos de otros países son enlaces** y necesitan internet. FTCScout no permite guardarlos desde el navegador, e incluir los de 26 mil equipos haría pesada la app.
+- **Los logos se agregan a mano desde el perfil** y tienen prioridad sobre el público. Por ahora quedan en el dispositivo; compartirlos con otros equipos llega con el directorio (Fase 2).

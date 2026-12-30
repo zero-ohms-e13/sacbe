@@ -5,7 +5,7 @@ import { Camino } from '../componentes/Camino'
 import { Opciones } from '../componentes/Opciones'
 import { Logo, Placa } from '../componentes/Placa'
 import { bd } from '../datos/bd'
-import { leerCatalogo } from '../datos/catalogo'
+import { leerCatalogo, leerPaises } from '../datos/catalogo'
 import { equiposDelEvento, traerLista } from '../datos/equipos'
 import type { Ajustes } from '../datos/tipos'
 
@@ -22,11 +22,17 @@ export function Equipos({ ajustes }: { ajustes: Ajustes }) {
   const conFicha = lista.filter((e) => e.conFicha).length
   const visibles = soloPendientes ? lista.filter((e) => !e.conFicha) : lista
 
+  // Los del país de casa llegan con logo; los demás se consultan uno por uno.
+  async function todos() {
+    const [catalogo, paises] = await Promise.all([leerCatalogo(ajustes.pais), leerPaises()])
+    const pais = paises.paises.find((p) => p.id === ajustes.pais)?.nombre
+    return catalogo.equipos.map((e) => ({ ...e, pais }))
+  }
   async function traer() {
     setTrayendo(true)
     setAviso('')
     try {
-      const r = await traerLista(bd, ajustes, evento!.codigo_first!, (await leerCatalogo()).equipos)
+      const r = await traerLista(bd, ajustes, evento!.codigo_first!, await todos())
       setAviso(r ? `La lista tiene ${r.total} equipos. Se agregaron ${r.nuevos}.`
         : 'Todavía no está publicada la lista de este evento. Mientras, agrégalos por número.')
     } catch {
@@ -74,7 +80,7 @@ export function Equipos({ ajustes }: { ajustes: Ajustes }) {
                     <span className="block text-lg leading-tight font-semibold break-words">{e.nombre}</span>
                     <span className="block text-base text-suave">{[e.ciudad, e.conFicha ? 'Con ficha' : 'Sin ficha'].filter(Boolean).join(' · ')}</span>
                   </span>
-                  <Logo blob={e.logo_blob} nombre={e.nombre} />
+                  <Logo blob={e.logo_blob} ruta={e.logo_ruta} nombre={e.nombre} />
                 </Link>
               </li>
             ))}

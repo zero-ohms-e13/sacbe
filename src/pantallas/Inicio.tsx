@@ -2,7 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { Link } from 'react-router'
 import { Camino } from '../componentes/Camino'
 import { Opciones } from '../componentes/Opciones'
-import { Logo, Placa } from '../componentes/Placa'
+import { Logo, LogoFTC, Placa } from '../componentes/Placa'
 import { bd } from '../datos/bd'
 import { equiposDelEvento } from '../datos/equipos'
 import type { Ajustes } from '../datos/tipos'
@@ -21,7 +21,11 @@ export function Inicio({ ajustes }: { ajustes: Ajustes }) {
   if (!datos?.propio) return null
   const { propio, eventos, lista } = datos
 
-  const regional = eventos.find((e) => e.inicio && e.fin)
+  eventos.sort((a, b) => (a.inicio ?? '').localeCompare(b.inicio ?? ''))
+  // La cuenta es para el evento donde se trabaja; en Ensayo, para el siguiente.
+  const conFecha = eventos.filter((e) => e.inicio && e.fin)
+  const regional = conFecha.find((e) => e.id === ajustes.evento_id)
+    ?? conFecha.find((e) => diasPara(e.inicio!, e.fin!) !== null) ?? conFecha.at(-1)
   const dias = regional ? diasPara(regional.inicio!, regional.fin!) : null
   const porSemana = (dias ?? 0) > 28
   const piedras = Array(Math.min(porSemana ? Math.ceil(dias! / 7) : (dias ?? 0), 40)).fill('llena')
@@ -32,10 +36,15 @@ export function Inicio({ ajustes }: { ajustes: Ajustes }) {
     <>
       <header className="bg-vino text-crema">
         <div className="contenido pt-[max(1.5rem,env(safe-area-inset-top))] pb-6">
-          <div className="flex items-center gap-3">
-            <Logo blob={propio.logo_blob} nombre={propio.nombre} />
-            <Placa numero={propio.numero} clara />
-            <p className="min-w-0 font-titulo text-xl leading-tight font-semibold break-words">{propio.nombre}</p>
+          <div className="flex items-start justify-between gap-3">
+            <Link to={`/equipos/${propio.numero}`} className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
+              {propio.logo_blob || propio.logo_ruta
+                ? <Logo blob={propio.logo_blob} ruta={propio.logo_ruta} nombre={propio.nombre} />
+                : <span className="grid h-12 place-items-center px-2 whitespace-nowrap rounded-[6px] border-2 border-dashed border-crema text-base leading-none">+ Logo</span>}
+              <Placa numero={propio.numero} clara />
+              <span className="w-full font-titulo text-xl leading-tight font-semibold break-words md:w-auto">{propio.nombre}</span>
+            </Link>
+            <LogoFTC />
           </div>
           {regional ? (
             <>
@@ -44,7 +53,7 @@ export function Inicio({ ajustes }: { ajustes: Ajustes }) {
               {dias !== null && dias > 0 && (
                 <div className="mt-7">
                   <Camino sobreVino piedras={piedras} meta={rango(regional.inicio!, regional.inicio!).replace(/ de (\p{L}{3}).*/u, ' $1')}
-                    descripcion={`${cuantoFalta(dias)} para el regional`} />
+                    descripcion={`${cuantoFalta(dias)} para el evento`} />
                   <p className="text-base">{porSemana ? 'Cada piedra es una semana' : 'Cada piedra es un día'}</p>
                 </div>
               )}
@@ -71,19 +80,18 @@ export function Inicio({ ajustes }: { ajustes: Ajustes }) {
           </div>
         </section>
 
-        {eventos.length > 1 && (
           <section>
             <h2 className="mb-3 text-2xl">¿Dónde guardas los datos?</h2>
             <Opciones enLista etiqueta="Evento" valor={ajustes.evento_id}
               alCambiar={(evento_id) => void bd.ajustes.update('este', { evento_id })}
-              opciones={eventos.sort((a, b) => (a.inicio ?? '').localeCompare(b.inicio ?? '')).map((e) => ({ valor: e.id, texto: e.nombre }))} />
+              opciones={eventos.map((e) => ({ valor: e.id, texto: e.nombre }))} />
             <p className={`mt-3 text-lg ${enEnsayo && dias !== null && dias <= 2 ? 'font-semibold text-error' : 'text-suave'}`}>
-              {!enEnsayo ? 'Lo que captures cuenta para el regional.'
-                : dias !== null && dias <= 2 ? 'Sigues en Ensayo. Cambia al regional antes de capturar.'
-                  : 'En Ensayo pueden practicar sin mezclar nada con el regional.'}
+              {!enEnsayo ? regional ? 'Lo que captures cuenta para este evento.' : 'En Ensayo pueden practicar. Agrega el evento al que van.'
+                : dias !== null && dias <= 2 ? 'Sigues en Ensayo. Cambia al evento antes de capturar.'
+                  : 'En Ensayo pueden practicar sin mezclar nada con el evento.'}
             </p>
+            <Link to="/eventos/agregar" className="boton mt-3 w-full bg-superficie">Agregar evento</Link>
           </section>
-        )}
       </div>
     </>
   )

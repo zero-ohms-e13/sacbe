@@ -11,16 +11,34 @@ export function Placa({ numero, clara = false, grande = false }: { numero: numbe
   )
 }
 
-/** Logo público del equipo. Siempre sobre blanco, para no alterar sus colores. */
-export function Logo({ blob, nombre, grande = false }: { blob: Blob | null; nombre: string; grande?: boolean }) {
-  const [url, setUrl] = useState<string>()
+/** Logo del equipo, siempre sobre blanco para no alterar sus colores. El que se agrega a mano va primero. */
+export function Logo({ blob, ruta, nombre, grande = false }: {
+  blob?: Blob | null
+  ruta?: string | null
+  nombre: string
+  grande?: boolean
+}) {
+  const [local, setLocal] = useState<string>()
+  const [roto, setRoto] = useState<string>()
   useEffect(() => {
-    if (!blob) return setUrl(undefined)
+    if (!blob) return setLocal(undefined)
     const u = URL.createObjectURL(blob)
-    setUrl(u)
+    setLocal(u)
     return () => URL.revokeObjectURL(u)
   }, [blob])
-  const lado = grande ? 'size-20' : 'size-12'
-  if (!url) return null
-  return <img src={url} alt={`Logo de ${nombre}`} className={`rounded-[6px] ${lado} shrink-0 bg-white object-contain p-1`} />
+  const url = blob ? local : ruta
+  if (!url || url === roto) return null
+  return (
+    <img src={url} alt={`Logo de ${nombre}`} loading="lazy" onError={() => setRoto(url)}
+      className={`${grande ? 'size-20' : 'size-12'} shrink-0 rounded-[6px] bg-white object-contain p-1`} />
+  )
+}
+
+/** Logo oficial de FTC: sin cambios, sobre blanco y siempre junto al nombre y número de un equipo registrado. */
+export function LogoFTC({ grande = false }: { grande?: boolean }) {
+  return (
+    <span className="inline-block shrink-0 rounded-[6px] bg-white p-2.5">
+      <img src="/logo-ftc.png" alt="FIRST Tech Challenge" className={grande ? 'w-56' : 'w-28'} />
+    </span>
+  )
 }

@@ -2,6 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { Logo, Placa } from '../componentes/Placa'
+import { SubirLogo } from '../componentes/SubirLogo'
 import { bd } from '../datos/bd'
 import type { Ajustes } from '../datos/tipos'
 
@@ -11,10 +12,11 @@ export function PerfilEquipo({ ajustes }: { ajustes: Ajustes }) {
   const [confirmar, setConfirmar] = useState(false)
   const datos = useLiveQuery(async () => {
     const equipo = Number.isInteger(numero) ? await bd.equipos.where('numero').equals(numero).first() : undefined
-    return { equipo, enEvento: !!equipo && !!(await bd.evento_equipos.get([ajustes.evento_id, equipo.id])) }
-  }, [numero, ajustes.evento_id])
+    const propio = (await bd.espacios.get(ajustes.espacio_id))?.numero === numero
+    return { equipo, propio, enEvento: !!equipo && !!(await bd.evento_equipos.get([ajustes.evento_id, equipo.id])) }
+  }, [numero, ajustes.evento_id, ajustes.espacio_id])
   if (!datos) return null
-  const { equipo, enEvento } = datos
+  const { equipo, propio, enEvento } = datos
   if (!equipo) {
     return (
       <div className="contenido pt-6">
@@ -30,7 +32,7 @@ export function PerfilEquipo({ ajustes }: { ajustes: Ajustes }) {
   }
   const renglones = [
     ['Escuela', equipo.escuela],
-    ['Ciudad', [equipo.ciudad, equipo.estado].filter(Boolean).join(', ')],
+    ['Ciudad', [equipo.ciudad, equipo.estado, equipo.pais].filter(Boolean).join(', ')],
     ['Primera temporada', equipo.anio_rookie && `${equipo.anio_rookie}-${equipo.anio_rookie + 1}`],
   ].filter(([, v]) => v)
 
@@ -38,7 +40,7 @@ export function PerfilEquipo({ ajustes }: { ajustes: Ajustes }) {
     <>
       <header className="bg-vino text-crema">
         <div className="contenido flex items-center gap-4 pt-[max(1.5rem,env(safe-area-inset-top))] pb-6">
-          <Logo blob={equipo.logo_blob} nombre={equipo.nombre} grande />
+          <Logo blob={equipo.logo_blob} ruta={equipo.logo_ruta} nombre={equipo.nombre} grande />
           <div className="min-w-0">
             <Placa numero={equipo.numero} clara grande />
             <h1 className="mt-2 text-3xl break-words text-crema">{equipo.nombre}</h1>
@@ -54,10 +56,12 @@ export function PerfilEquipo({ ajustes }: { ajustes: Ajustes }) {
             </div>
           ))}
         </dl>
-        <h2 className="mt-9 text-2xl">Ficha</h2>
+        <h2 className="mt-9 mb-3 text-2xl">Logo</h2>
+        <SubirLogo equipo={equipo} />
+        <h2 className="mt-9 text-2xl">{propio ? 'Ficha de nuestro robot' : 'Ficha'}</h2>
         <p className="mt-2 text-lg">Sin preguntar todavía. La ficha llega en la siguiente parte de la app.</p>
 
-        {enEvento && (
+        {enEvento && !propio && (
           <div className="mt-12 border-t-2 border-borde pt-6">
             {confirmar ? (
               <>

@@ -54,6 +54,45 @@ test('agrego a mano, avisa si se repite y lo quito', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Equipos' })).toBeVisible()
 })
 
+test('busco en otro país, lo agrego y después funciona sin conexión', async ({ page, context }) => {
+  await empezar(page)
+  await page.evaluate(() => navigator.serviceWorker.ready)
+  await page.goto('/equipos/agregar')
+  await page.getByRole('radio', { name: 'Rumania' }).click()
+  await expect(page.getByText(/Rumania: \d+ equipos/)).toBeVisible()
+  await expect.poll(() => page.evaluate(async () => !!(await caches.match('/catalogo/romania.json')))).toBe(true)
+  await context.setOffline(true)
+  await page.reload()
+  await page.getByRole('radio', { name: 'Rumania' }).click()
+  await page.getByLabel('Número, nombre o ciudad').fill('bucharest')
+  await page.getByRole('button', { name: /^Agregar \d+/ }).first().click()
+  await expect(page.getByText('quedó en la lista')).toBeVisible()
+  await page.getByRole('radio', { name: 'Otro país' }).click()
+  await page.getByLabel('Otro país', { exact: true }).last().selectOption('canada')
+  await expect(page.getByText('necesitas internet la primera vez')).toBeVisible()
+})
+
+test('agrego el logo de mi equipo y otro evento', async ({ page }) => {
+  await empezar(page)
+  await page.getByRole('link', { name: /\+ Logo/ }).click()
+  await page.getByLabel('Archivo del logo').setInputFiles({ name: 'x.png', mimeType: 'image/png', buffer: Buffer.from('no es imagen') })
+  await expect(page.getByText('No se pudo abrir esa imagen')).toBeVisible()
+  await page.getByLabel('Archivo del logo').setInputFiles({
+    name: 'logo.svg', mimeType: 'image/svg+xml',
+    buffer: Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><circle cx="5" cy="5" r="5" fill="green"/></svg>'),
+  })
+  await expect(page.getByText('Logo guardado.')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Quitar del evento' })).toHaveCount(0)
+  await page.goto('/')
+  await expect(page.getByRole('img', { name: 'Logo de Equipo de prueba' })).toBeVisible()
+
+  await page.getByRole('link', { name: 'Agregar evento' }).click()
+  await page.getByRole('radio', { name: 'Mundiales' }).click()
+  await page.getByRole('radio', { name: /World Championship/ }).click()
+  await page.getByRole('button', { name: 'Agregar evento' }).click()
+  await expect(page.getByRole('radio', { name: /World Championship/ })).toBeChecked()
+})
+
 test('el ensayo y el regional tienen listas separadas', async ({ page }) => {
   await empezar(page)
   await page.goto('/equipos/agregar')
@@ -120,7 +159,7 @@ for (const [nombre, width, height, oscuro] of [
     }
     await page.goto('/')
     await page.getByLabel('Número de equipo').fill('39538')
-    await expect(page.getByText('Zero-Ohms Robotics')).toBeVisible()
+    await expect(page.getByText('Zero-Ohms Robotics', { exact: true })).toBeVisible()
     await foto('1-bienvenida')
     await page.reload()
     await empezar(page)

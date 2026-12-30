@@ -2,7 +2,9 @@ import { z } from 'zod'
 import { temporada } from '../juego/biobuzz'
 import { idFijo } from '../logica/ids'
 import type { BaseSacbe } from './bd'
-import type { Evento } from './tipos'
+import { esquemaEvento, type EventoCatalogo } from './catalogo'
+import { datosDeLogo } from './logos'
+import type { Ajustes, Evento } from './tipos'
 
 export const esquemaInicio = z.object({
   numero: z.number({ error: 'Escribe el número de tu equipo' })
@@ -16,29 +18,44 @@ export const esquemaInicio = z.object({
   estado: z.string().nullish(),
   anio_rookie: z.number().nullish(),
   logo: z.string().nullish(),
+  pais: z.object({ id: z.string(), nombre: z.string() }),
   /** El regional al que van; null si todavía no saben. */
-  evento: z.object({
-    codigo: z.string(), nombre: z.string(), ciudad: z.string().nullable(), inicio: z.string(), fin: z.string(),
-  }).nullable(),
+  evento: esquemaEvento.nullable(),
 })
 export type Inicio = z.infer<typeof esquemaInicio>
 
+async function eventoNuevo(numero: number, espacio_id: string, e: EventoCatalogo): Promise<Evento> {
+  return {
+    id: await idFijo(`evento:${numero}:${e.codigo}`), espacio_id, nombre: e.nombre, temporada,
+    codigo_first: e.codigo, inicio: e.inicio, fin: e.fin, sede: e.ciudad ?? null,
+  }
+}
+
+/** Agrega otro evento y empieza a trabajar en él. */
+export async function agregarEvento(bd: BaseSacbe, ajustes: Ajustes, entrada: EventoCatalogo) {
+  const espacio = (await bd.espacios.get(ajustes.espacio_id))!
+  const evento = await eventoNuevo(espacio.numero, espacio.id, entrada)
+  await bd.transaction('rw', [bd.ajustes, bd.eventos, bd.equipos, bd.evento_equipos], async () => {
+    await bd.eventos.put(evento)
+    const propio = (await bd.equipos.where('numero').equals(espacio.numero).first())!
+    await bd.evento_equipos.put({ evento_id: evento.id, equipo_id: propio.id })
+    await bd.ajustes.update('este', { evento_id: evento.id })
+  })
+}
+
 /** Deja lista la app para un equipo: su espacio, su propio equipo y los eventos. */
 export async function iniciar(bd: BaseSacbe, entrada: Inicio, ahora = new Date()) {
-  const { numero, nombre, primera_temporada, evento, logo, ...resto } = esquemaInicio.parse(entrada)
+  const { numero, nombre, primera_temporada, evento, logo, pais, ...resto } = esquemaInicio.parse(entrada)
   // Los ids se calculan antes de abrir la transacción: IndexedDB la cierra si espera otra cosa.
   const espacio_id = await idFijo(`espacio:${numero}`)
   const equipo_id = await idFijo(`equipo:${numero}`)
-  const base = { espacio_id, temporada, codigo_first: null, inicio: null, fin: null, sede: null }
   // El Ensayo sirve para practicar con la app sin tocar los datos del regional.
-  const eventos: Evento[] = [{ ...base, id: await idFijo(`evento:${numero}:ensayo`), nombre: 'Ensayo' }]
-  if (evento) {
-    eventos.push({
-      ...base, id: await idFijo(`evento:${numero}:${evento.codigo}`), nombre: evento.nombre,
-      codigo_first: evento.codigo, inicio: evento.inicio, fin: evento.fin, sede: evento.ciudad,
-    })
-  }
-  const logo_blob = logo ? await (await fetch(logo)).blob() : null
+  const eventos: Evento[] = [{
+    id: await idFijo(`evento:${numero}:ensayo`), espacio_id, nombre: 'Ensayo', temporada,
+    codigo_first: null, inicio: null, fin: null, sede: null,
+  }]
+  if (evento) eventos.push(await eventoNuevo(numero, espacio_id, evento))
+  const logos = await datosDeLogo(logo)
   const dispositivo = crypto.randomUUID()
   const actualizado_at = ahora.toISOString()
 
@@ -48,12 +65,12 @@ export async function iniciar(bd: BaseSacbe, entrada: Inicio, ahora = new Date()
     await bd.equipos.add({
       id: equipo_id, numero, nombre,
       escuela: resto.escuela ?? null, ciudad: resto.ciudad ?? null, estado: resto.estado ?? null,
-      pais: 'México', anio_rookie: resto.anio_rookie ?? null, descripcion: null, logo_ruta: null, logo_blob,
+      pais: pais.nombre, anio_rookie: resto.anio_rookie ?? null, descripcion: null, ...logos,
       autor: 'Coach', dispositivo, actualizado_at,
       horas: { nombre: actualizado_at }, historial: [],
     })
     await bd.eventos.bulkAdd(eventos)
     await bd.evento_equipos.bulkAdd(eventos.map((e) => ({ evento_id: e.id, equipo_id })))
-    await bd.ajustes.add({ id: 'este', espacio_id, evento_id: eventos[0]!.id, dispositivo, primera_temporada })
+    await bd.ajustes.add({ id: 'este', espacio_id, evento_id: eventos[0]!.id, dispositivo, primera_temporada, pais: pais.id })
   })
 }

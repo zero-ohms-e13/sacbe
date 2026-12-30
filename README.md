@@ -28,7 +28,7 @@ La primera prueba los cálculos y los datos. La segunda abre la app compilada en
 node herramientas/catalogo.mjs
 ```
 
-Descarga de FTCScout los equipos y regionales de México y los guarda en `public/catalogo-mx.json`, para buscarlos sin internet. Conviene hacerlo antes de cada evento.
+Descarga de FTCScout los equipos y eventos del mundo, un archivo por país en `public/catalogo/`. México viene siempre con la app; los demás países se guardan la primera vez que se eligen. Conviene hacerlo antes de cada evento.
 
 ## Publicar
 

@@ -2,13 +2,14 @@ import { z } from 'zod'
 import { temporadaApi } from '../juego/biobuzz'
 import type { BaseSacbe } from './bd'
 import type { EquipoCatalogo } from './catalogo'
+import { datosDeLogo } from './logos'
 import type { Ajustes } from './tipos'
 
-export type EquipoNuevo = Pick<EquipoCatalogo, 'numero' | 'nombre'> & Partial<EquipoCatalogo>
+export type EquipoNuevo = Pick<EquipoCatalogo, 'numero' | 'nombre'> & Partial<EquipoCatalogo> & { pais?: string }
 
 /** Agrega un equipo al evento. Si el número ya existe, usa ese mismo registro. */
 export async function agregarAlEvento(bd: BaseSacbe, ajustes: Ajustes, nuevo: EquipoNuevo): Promise<'nuevo' | 'ya_estaba'> {
-  const logo_blob = nuevo.logo ? await (await fetch(nuevo.logo)).blob() : null
+  const logos = await datosDeLogo(nuevo.logo)
   return bd.transaction('rw', bd.equipos, bd.evento_equipos, async () => {
     const actualizado_at = new Date().toISOString()
     const existente = await bd.equipos.where('numero').equals(nuevo.numero).first()
@@ -16,11 +17,11 @@ export async function agregarAlEvento(bd: BaseSacbe, ajustes: Ajustes, nuevo: Eq
     if (!existente) {
       const campos = {
         nombre: nuevo.nombre, escuela: nuevo.escuela ?? null, ciudad: nuevo.ciudad ?? null,
-        estado: nuevo.estado ?? null, anio_rookie: nuevo.anio_rookie ?? null, logo_blob,
+        estado: nuevo.estado ?? null, anio_rookie: nuevo.anio_rookie ?? null, pais: nuevo.pais ?? null, ...logos,
       }
       const llenos = Object.entries(campos).filter(([, v]) => v !== null)
       await bd.equipos.add({
-        id: equipo_id, numero: nuevo.numero, ...campos, pais: 'México', descripcion: null, logo_ruta: null,
+        id: equipo_id, numero: nuevo.numero, ...campos, descripcion: null,
         autor: 'Coach', dispositivo: ajustes.dispositivo, actualizado_at,
         horas: Object.fromEntries(llenos.map(([c]) => [c, actualizado_at])), historial: [],
       })
@@ -38,6 +39,7 @@ export interface EquipoDeEvento {
   escuela: string | null
   ciudad: string | null
   logo_blob: Blob | null
+  logo_ruta: string | null
   conFicha: boolean
 }
 
@@ -71,7 +73,7 @@ async function consultar(ruta: string): Promise<unknown> {
 
 /** Trae con internet la lista publicada del evento. Devuelve null si todavía no hay lista. */
 export async function traerLista(
-  bd: BaseSacbe, ajustes: Ajustes, codigo: string, catalogo: EquipoCatalogo[],
+  bd: BaseSacbe, ajustes: Ajustes, codigo: string, catalogo: (EquipoCatalogo & { pais?: string })[],
 ): Promise<{ nuevos: number; total: number } | null> {
   const lista = participantes.parse(await consultar(`/events/${temporadaApi}/${encodeURIComponent(codigo)}/teams`))
   if (lista.length === 0) return null

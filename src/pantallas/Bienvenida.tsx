@@ -1,27 +1,31 @@
-import { useEffect, useMemo, useState, type FormEvent } from 'react'
+import { useState, type FormEvent } from 'react'
 import { Opciones } from '../componentes/Opciones'
+import { LogoFTC } from '../componentes/Placa'
+import { SelectorEvento } from '../componentes/SelectorEvento'
+import { SelectorPais } from '../componentes/SelectorPais'
+import { usarCatalogo, usarPaises } from '../componentes/usarCatalogo'
 import { revisarAlmacen } from '../datos/almacenamiento'
 import { bd } from '../datos/bd'
-import { leerCatalogo, mismaCiudad, type Catalogo } from '../datos/catalogo'
+import { mismaCiudad, type EventoCatalogo } from '../datos/catalogo'
 import { esquemaInicio, iniciar } from '../datos/iniciar'
-import { diasPara, rango } from '../logica/fechas'
-
-const NO_SE = 'no-se'
+import { diasPara } from '../logica/fechas'
 
 export function Bienvenida() {
-  const [catalogo, setCatalogo] = useState<Catalogo>()
+  const [pais, setPais] = useState('mexico')
+  const catalogo = usarCatalogo(pais)
+  const paises = usarPaises()
   const [numero, setNumero] = useState('')
   const [nombre, setNombre] = useState('')
   const [primera, setPrimera] = useState<boolean>()
-  const [codigo, setCodigo] = useState<string>()
+  // undefined = no ha elegido; null = todavía no sabe
+  const [evento, setEvento] = useState<EventoCatalogo | null>()
   const [errores, setErrores] = useState<Record<string, string>>({})
   const [guardando, setGuardando] = useState(false)
-  useEffect(() => void leerCatalogo().then(setCatalogo), [])
 
   const encontrado = catalogo?.equipos.find((e) => e.numero === Number(numero))
-  const proximos = useMemo(() => (catalogo?.eventos ?? []).filter((e) => diasPara(e.inicio, e.fin) !== null), [catalogo])
-  // Si hay un regional en su ciudad, ya sale elegido.
-  const elegido = codigo ?? proximos.find((e) => mismaCiudad(e.ciudad, encontrado?.ciudad ?? null))?.codigo
+  // Si hay un evento próximo en su ciudad, ya sale elegido.
+  const elegido = evento !== undefined ? evento
+    : catalogo?.eventos.find((e) => diasPara(e.inicio, e.fin) !== null && mismaCiudad(e.ciudad, encontrado?.ciudad)) ?? null
 
   async function enviar(e: FormEvent) {
     e.preventDefault()
@@ -30,7 +34,8 @@ export function Bienvenida() {
       numero: numero ? Number(numero) : undefined,
       nombre: encontrado?.nombre ?? nombre,
       primera_temporada: primera,
-      evento: proximos.find((x) => x.codigo === elegido) ?? null,
+      pais: { id: pais, nombre: paises?.paises.find((p) => p.id === pais)?.nombre ?? 'México' },
+      evento: elegido,
     })
     if (!r.success) {
       // Se muestra el primer error de cada campo.
@@ -56,7 +61,13 @@ export function Bienvenida() {
       <form onSubmit={enviar} noValidate>
         <div className="bg-vino text-crema">
           <div className="mx-auto max-w-lg px-4 pt-10 pb-8">
-            <p className="font-titulo text-2xl font-semibold">Sacbé</p>
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <p className="font-titulo text-3xl leading-none font-semibold">Sacbé</p>
+                <p className="mt-1.5 text-base leading-tight">De Zero-Ohms Robotics,<br />FTC 39538</p>
+              </div>
+              <LogoFTC />
+            </div>
             <h1 className="mt-6 text-4xl text-crema">¿De qué equipo eres?</h1>
             <label htmlFor="numero" className="mt-5 block text-lg">Número de equipo</label>
             <input id="numero" inputMode="numeric" autoComplete="off" maxLength={5} value={numero}
@@ -76,6 +87,11 @@ export function Bienvenida() {
         </div>
 
         <div className="mx-auto max-w-lg space-y-8 px-4 py-8">
+          <div>
+            <h2 className="mb-3 text-2xl">¿De qué país son?</h2>
+            <SelectorPais valor={pais} alCambiar={(p) => { setPais(p); setEvento(undefined) }} />
+            {catalogo === null && <p className="mt-2 text-lg">Sin internet no se puede buscar en ese país. Escribe el nombre de tu equipo.</p>}
+          </div>
           {!encontrado && (
             <div>
               <label htmlFor="nombre" className="text-lg font-semibold">Nombre del equipo</label>
@@ -90,16 +106,14 @@ export function Bienvenida() {
               opciones={[{ valor: true, texto: 'Sí' }, { valor: false, texto: 'No' }]} />
             {error('primera_temporada')}
           </div>
-          {proximos.length > 0 && (
-            <div>
-              <h2 className="mb-3 text-2xl">¿A qué regional van?</h2>
-              <Opciones enLista etiqueta="¿A qué regional van?" valor={elegido ?? NO_SE} alCambiar={setCodigo}
-                opciones={[
-                  ...proximos.map((e) => ({ valor: e.codigo, texto: `${e.nombre}, ${rango(e.inicio, e.fin)}` })),
-                  { valor: NO_SE, texto: 'Todavía no sé' },
-                ]} />
-            </div>
-          )}
+          <div>
+            <h2 className="mb-3 text-2xl">¿A qué evento van?</h2>
+            <SelectorEvento key={pais} pais={pais} estado={encontrado?.estado} valor={elegido} alCambiar={setEvento} />
+            <button type="button" aria-pressed={elegido === null} onClick={() => setEvento(null)}
+              className={`boton mt-2 w-full justify-start ${elegido === null ? 'boton-principal' : 'bg-superficie'}`}>
+              {elegido === null && '✓ '}Todavía no sé
+            </button>
+          </div>
           {error('general')}
           <button className="boton boton-principal min-h-16 w-full text-xl" disabled={guardando}>Empezar</button>
         </div>

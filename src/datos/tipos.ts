@@ -153,4 +153,6 @@ export interface Ajustes {
   evento_id: string
   dispositivo: string
   primera_temporada: boolean
+  /** País donde busca primero, como `id` del catálogo. */
+  pais: string
 }

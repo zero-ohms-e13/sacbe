@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Opciones } from '../componentes/Opciones'
+import { LogoFTC } from '../componentes/Placa'
 import { revisarAlmacen, tamano, type EstadoAlmacen } from '../datos/almacenamiento'
 import { cambiarTema, useTema, type Tema } from '../tema'
 
@@ -43,7 +44,7 @@ export function Mas() {
       <h2 className="mt-9 text-2xl">Acerca de Sacbé</h2>
       {/* El logo de FTC va sin cambios y junto al nombre del equipo, como pide la política de FIRST. */}
       <div className="bisel mt-3 max-w-lg border-2 border-borde bg-white p-5 text-vino">
-        <img src="/logo-ftc.png" alt="FIRST Tech Challenge" className="w-56" />
+        <LogoFTC grande />
         <p className="mt-4 font-titulo text-xl font-semibold">Hecha por Zero-Ohms Robotics, FTC 39538</p>
       </div>
       <p className="mt-4 max-w-prose text-base text-suave">

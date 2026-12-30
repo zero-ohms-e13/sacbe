@@ -13,7 +13,13 @@ export default defineConfig({
       // La app nunca se actualiza sola: el coach decide cuándo.
       registerType: 'prompt',
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,woff2,json}'],
+        // México va siempre incluido; los demás países se guardan la primera vez que se eligen.
+        globPatterns: ['**/*.{js,css,html,svg,png,woff2}', 'catalogo/{mexico,paises}.json'],
+        runtimeCaching: [{
+          urlPattern: ({ url, sameOrigin }) => sameOrigin && url.pathname.startsWith('/catalogo/'),
+          handler: 'StaleWhileRevalidate',
+          options: { cacheName: 'catalogos', cacheableResponse: { statuses: [200] } },
+        }],
         navigateFallback: 'index.html',
       },
       manifest: {

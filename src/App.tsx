@@ -4,6 +4,7 @@ import { AvisoVersion } from './componentes/AvisoVersion'
 import { Marco } from './componentes/Marco'
 import { bd } from './datos/bd'
 import { AgregarEquipos } from './pantallas/AgregarEquipos'
+import { AgregarEvento } from './pantallas/AgregarEvento'
 import { Bienvenida } from './pantallas/Bienvenida'
 import { Equipos } from './pantallas/Equipos'
 import { Inicio } from './pantallas/Inicio'
@@ -28,6 +29,7 @@ export function App() {
             <Route path="equipos" element={<Equipos ajustes={ajustes} />} />
             <Route path="equipos/agregar" element={<AgregarEquipos ajustes={ajustes} />} />
             <Route path="equipos/:numero" element={<PerfilEquipo ajustes={ajustes} />} />
+            <Route path="eventos/agregar" element={<AgregarEvento ajustes={ajustes} />} />
             <Route path="camara" element={<Proximamente titulo="Cámara" texto="Aquí vas a tomar fotos y videos cortos de los robots." />} />
             <Route path="partidos" element={<Proximamente titulo="Partidos" texto="Aquí vas a apuntar con botones lo que hace un robot en cada partido." />} />
             <Route path="mas" element={<Mas />} />
