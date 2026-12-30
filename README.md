@@ -2,9 +2,11 @@
 
 App de scouting y directorio de equipos de FTC, hecha por Zero-Ohms Robotics (FTC 39538). Funciona sin internet y se instala como app en Android.
 
-**Estado:** en construcción. Ya se puede armar la lista de equipos del evento, llenar la ficha de cada robot, tomar fotos y videos, guardar puntajes y usar los modos Coach y Scout, todo sin internet. Faltan partidos, pasar datos y comparar.
+**Estado:** en construcción. Ya se puede armar la lista de equipos del evento, llenar la ficha de cada robot, tomar fotos y videos, guardar puntajes, juntar los datos de varios dispositivos y hacer respaldos, todo sin internet. Faltan partidos y comparar.
 
-**Dirección:** https://sacbeftc.vercel.app El plan completo está en [PLAN.md](PLAN.md).
+**Dirección:** https://sacbeftc.vercel.app
+
+El plan completo está en [PLAN.md](PLAN.md).
 
 ## Instalar en la computadora
 
@@ -52,6 +54,22 @@ Cuando hay una versión nueva, la app avisa y tú decides cuándo actualizar.
 - El PIN de 4 números evita miradas en un dispositivo compartido. **No es seguridad fuerte** y no cifra los datos.
 - Si se olvida, se borran solo las estrellas, notas y alianzas del coach. El scouting se queda.
 
+## Pasar datos y respaldar
+
+En **Más → Pasar datos**. El archivo queda en Descargas y se manda con Quick Share, cable o memoria.
+
+| Archivo | Quién | Qué lleva |
+|---|---|---|
+| Enviar al coach | Scout | Lo capturado, con fotos y, si quieres, videos |
+| Lista para scouts | Coach | Equipos y partidos. También sirve para empezar en una tableta nueva |
+| Respaldo completo | Coach | Todo, con las notas del coach. Se puede abrir en un dispositivo nuevo |
+| Hoja para Excel | Coach | Un renglón por equipo. No es respaldo |
+
+- Recibir un archivo nunca borra: un vacío no quita un dato. Si dos respuestas chocan, queda la más reciente y la otra se ve en el perfil del equipo.
+- Recibir dos veces el mismo archivo no cambia nada.
+- Un archivo de otro equipo se rechaza.
+- **Haz un respaldo al final de cada día del evento** y guárdalo fuera de la tableta. El archivo no lleva contraseña: cuídalo.
+
 ## Traer equipos de un archivo
 
 Un CSV con las columnas `numero,nombre,escuela,ciudad`. Acepta comas o punto y coma, y los acentos de Excel.
@@ -74,6 +92,7 @@ Los datos de equipos y eventos vienen de [FTCScout](https://ftcscout.org) y de l
 | `contexto/` | Ficha, puntuación, reglas y esquema de la base de datos |
 | `src/juego/biobuzz/` | Todo lo que cambia con la temporada |
 | `src/datos/` | Base de datos en el dispositivo |
+| `src/intercambio/` | Archivo `.sacbe`, respaldo y hoja de Excel |
 | `src/logica/` | Cálculos, sin pantalla |
 | `src/componentes/`, `src/pantallas/` | Lo que se ve |
 | `pruebas/` | Pruebas automáticas |

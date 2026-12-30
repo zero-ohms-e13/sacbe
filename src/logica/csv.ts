@@ -44,3 +44,15 @@ export function equiposDeCsv(texto: string): { equipos: EquipoCsv[]; malos: numb
   })
   return { equipos, malos }
 }
+
+/** Una celda segura: Excel ejecutaría como fórmula un texto que empiece con = + - @. */
+export function celda(v: string | number | null | undefined): string {
+  if (v === null || v === undefined) return ''
+  if (typeof v === 'number') return String(v)
+  const t = /^\s*[=+\-@\t\r]/.test(v) ? `'${v}` : v
+  return /[",;\r\n]/.test(t) ? `"${t.replaceAll('"', '""')}"` : t
+}
+
+/** El BOM del inicio hace que Excel lea bien los acentos. */
+export const escribirCsv = (filas: (string | number | null | undefined)[][]) =>
+  `\uFEFF${filas.map((f) => f.map(celda).join(',')).join('\r\n')}\r\n`

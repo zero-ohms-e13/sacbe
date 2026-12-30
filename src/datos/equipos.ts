@@ -11,7 +11,7 @@ export type EquipoNuevo = Pick<EquipoCatalogo, 'numero' | 'nombre'> & Partial<Eq
 /** Agrega un equipo al evento. Si el número ya existe, usa ese mismo registro. */
 export async function agregarAlEvento(bd: BaseSacbe, ajustes: Ajustes, nuevo: EquipoNuevo): Promise<'nuevo' | 'ya_estaba'> {
   const logos = await datosDeLogo(nuevo.logo)
-  return bd.transaction('rw', bd.equipos, bd.evento_equipos, async () => {
+  return bd.transaction('rw', bd.equipos, bd.evento_equipos, bd.borrados, async () => {
     const actualizado_at = new Date().toISOString()
     const existente = await bd.equipos.where('numero').equals(nuevo.numero).first()
     const equipo_id = existente?.id ?? crypto.randomUUID()
@@ -29,9 +29,17 @@ export async function agregarAlEvento(bd: BaseSacbe, ajustes: Ajustes, nuevo: Eq
     }
     if (await bd.evento_equipos.get([ajustes.evento_id, equipo_id])) return 'ya_estaba'
     await bd.evento_equipos.add({ evento_id: ajustes.evento_id, equipo_id })
+    await bd.borrados.delete(['evento_equipos', `${ajustes.evento_id}:${nuevo.numero}`])
     return 'nuevo'
   })
 }
+
+/** Lo saca del evento y lo anota, para que no regrese con el archivo de un scout. Lo capturado se conserva. */
+export const quitarDelEvento = (bd: BaseSacbe, ajustes: Ajustes, equipo: { id: string; numero: number }) =>
+  bd.transaction('rw', bd.evento_equipos, bd.borrados, async () => {
+    await bd.evento_equipos.delete([ajustes.evento_id, equipo.id])
+    await bd.borrados.put({ tabla: 'evento_equipos', id: `${ajustes.evento_id}:${equipo.numero}`, borrado_at: new Date().toISOString() })
+  })
 
 export interface EquipoDeEvento {
   id: string

@@ -145,11 +145,11 @@ for (const [nombre, width, height, oscuro] of [
       // Nombra lo que se sale de la pantalla, si algo se sale.
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth ? []
         : [...document.querySelectorAll('body *')].filter((e) => e.getBoundingClientRect().right > innerWidth + 1).map((e) => `${e.className} ${e.textContent}`.slice(0, 120)))).toEqual([])
-      for (const b of await page.locator('main button:not([data-termino]), nav a').filter({ visible: true }).all()) {
-        // En 320 px no caben 6 cuadros de 56 a lo ancho del mapa.
-        const minimo = width < 360 && (await b.getAttribute('data-cuadro')) !== null ? 44 : 56
-        expect((await b.boundingBox())!.height).toBeGreaterThanOrEqual(minimo)
-      }
+      // En 320 px no caben 6 cuadros de 56 a lo ancho del mapa. Se miden todos juntos: uno por uno tardaba demasiado.
+      expect(await page.evaluate((ancho) => [...document.querySelectorAll<HTMLElement>('main button:not([data-termino]), nav a')]
+        .filter((e) => e.checkVisibility({ visibilityProperty: true }) && e.getBoundingClientRect().width > 0)
+        .filter((e) => e.getBoundingClientRect().height < (ancho < 360 && e.dataset.cuadro !== undefined ? 44 : 56))
+        .map((e) => `${e.textContent} ${e.getBoundingClientRect().height}`), width)).toEqual([])
       await page.evaluate(() => document.fonts.ready)
       await page.screenshot({ path: info.outputPath(`${n}.png`) })
     }
@@ -201,5 +201,9 @@ for (const [nombre, width, height, oscuro] of [
     await page.getByRole('button', { name: 'Tomar foto' }).click()
     await expect(page.getByText('Foto guardada.')).toBeVisible()
     await foto('12-camara')
+    await page.goto('/datos')
+    await page.getByRole('button', { name: 'Preparar respaldo' }).click()
+    await expect(page.getByRole('button', { name: 'Guardar en Descargas' })).toBeVisible()
+    await foto('13-datos')
   })
 }

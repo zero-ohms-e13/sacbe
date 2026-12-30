@@ -42,3 +42,14 @@ Las decisiones acordadas con el coach (D1 a D15) están en [PLAN.md](PLAN.md). A
 - **Las fotos se redibujan a menos de 300 KB**, lo que también les quita la ubicación. Los videos subidos de la galería se guardan tal cual, con sonido y ubicación si los traen.
 - **Autónomo y TeleOp muestran el máximo de cualquier contexto** y dicen debajo si fue solo o de la alianza.
 - **Dentro de una consulta de `useLiveQuery` no se calcula nada con `crypto`:** Dexie deja de avisar cambios y la pantalla no se actualiza. Pasó con la ficha propia y hay una prueba.
+
+## 30 de diciembre de 2026: parte 3, pasar datos
+
+- **El `.sacbe` es un ZIP sin comprimir hecho a mano** (`src/intercambio/zip.ts`), sin librería. Las fotos y videos ya vienen comprimidos, y así no hay que cargar el archivo completo en memoria para crearlo. Lleva una suma de control por archivo: si algo llega dañado, no se cambia nada.
+- **Con la misma hora decide el valor, no el dispositivo** (cambia lo escrito en el plan). Así el resultado no depende del orden aunque el dato haya pasado por varios dispositivos.
+- **Corregir una respuesta propia no cuenta como diferencia.** Solo se avisa cuando dos dispositivos contestaron distinto.
+- **Lo que el coach quita o borra no regresa** al recibir un archivo viejo. Si vuelve a agregar el equipo, sí.
+- **La lista para scouts no lleva fichas ni contactos**, y un respaldo abierto en modo Scout ignora lo del coach.
+- **El respaldo no lleva el PIN.** Se crea otro en el dispositivo nuevo.
+- **Primero se prepara el archivo y luego se guarda**, en dos toques: el navegador solo deja compartir justo después de un toque.
+- **El selector de archivos no filtra por tipo**, porque Android no conoce `.sacbe` y los escondería.

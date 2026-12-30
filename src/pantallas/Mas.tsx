@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router'
 import { Modos } from '../componentes/Modos'
 import { Opciones } from '../componentes/Opciones'
 import { LogoFTC } from '../componentes/Placa'
@@ -25,6 +26,12 @@ export function Mas({ ajustes }: { ajustes: Ajustes }) {
 
       <h2 className="mt-7 mb-3 text-2xl">¿Quién usa este dispositivo?</h2>
       <Modos ajustes={ajustes} />
+
+      <h2 className="mt-9 text-2xl">Pasar datos y respaldo</h2>
+      <p className="mt-2 max-w-prose text-lg">
+        {ajustes.modo === 'coach' ? 'Junta lo de tus scouts, guarda un respaldo o haz una hoja para Excel.' : 'Manda lo que capturaste a tu coach.'}
+      </p>
+      <Link to="/datos" className="boton boton-principal mt-4">Pasar datos</Link>
 
       <h2 className="mt-9 text-2xl">Pantalla</h2>
       <div className="mt-3 max-w-lg">

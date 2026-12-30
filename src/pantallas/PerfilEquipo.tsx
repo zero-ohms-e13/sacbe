@@ -8,6 +8,7 @@ import { Puntajes } from '../componentes/Puntajes'
 import { ResumenFicha } from '../componentes/ResumenFicha'
 import { SubirLogo } from '../componentes/SubirLogo'
 import { bd } from '../datos/bd'
+import { quitarDelEvento } from '../datos/equipos'
 import { leerFicha } from '../datos/fichas'
 import type { Ajustes } from '../datos/tipos'
 import { SinEquipo } from './SinEquipo'
@@ -19,17 +20,17 @@ export function PerfilEquipo({ ajustes }: { ajustes: Ajustes }) {
   const datos = useLiveQuery(async () => {
     const equipo = Number.isInteger(numero) ? await bd.equipos.where('numero').equals(numero).first() : undefined
     const propio = (await bd.espacios.get(ajustes.espacio_id))?.numero === numero
-    const datos = equipo && (await leerFicha(bd, ajustes, equipo))?.datos
-    return { equipo, propio, datos: datos && Object.keys(datos).length > 0 ? datos : null, enEvento: !!equipo && !!(await bd.evento_equipos.get([ajustes.evento_id, equipo.id])) }
+    const ficha = equipo && (await leerFicha(bd, ajustes, equipo))
+    return { equipo, propio, ficha: ficha && Object.keys(ficha.datos).length > 0 ? ficha : null, enEvento: !!equipo && !!(await bd.evento_equipos.get([ajustes.evento_id, equipo.id])) }
   }, [numero, ajustes])
   if (!datos) return null
-  const { equipo, propio, enEvento, datos: respuestas } = datos
+  const { equipo, propio, enEvento, ficha: respuestas } = datos
   if (!equipo) {
     return <SinEquipo />
   }
 
   async function quitar() {
-    await bd.evento_equipos.delete([ajustes.evento_id, equipo!.id])
+    await quitarDelEvento(bd, ajustes, equipo!)
     ir('/equipos')
   }
   const renglones = [
@@ -64,7 +65,7 @@ export function PerfilEquipo({ ajustes }: { ajustes: Ajustes }) {
             {respuestas ? 'Seguir con la ficha' : 'Llenar ficha'}
           </Link>
         </div>
-        {respuestas ? <div className="mt-6"><ResumenFicha datos={respuestas} /></div> : <p className="mt-3 text-lg text-suave">Sin preguntar todavía.</p>}
+        {respuestas ? <div className="mt-6"><ResumenFicha datos={respuestas.datos} historial={respuestas.historial} /></div> : <p className="mt-3 text-lg text-suave">Sin preguntar todavía.</p>}
 
         <h2 className="mt-12 mb-3 text-3xl">Puntajes</h2>
         <Puntajes ajustes={ajustes} equipo={equipo} />

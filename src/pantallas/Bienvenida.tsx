@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { ElegirArchivo } from '../componentes/ElegirArchivo'
 import { Opciones } from '../componentes/Opciones'
 import { LogoFTC } from '../componentes/Placa'
 import { SelectorEvento } from '../componentes/SelectorEvento'
@@ -8,6 +9,7 @@ import { revisarAlmacen } from '../datos/almacenamiento'
 import { bd } from '../datos/bd'
 import { mismaCiudad, type EventoCatalogo } from '../datos/catalogo'
 import { esquemaInicio, iniciar } from '../datos/iniciar'
+import { AvisoArchivo, empezarConArchivo, leerArchivo } from '../intercambio/importar'
 import { diasPara } from '../logica/fechas'
 
 export function Bienvenida() {
@@ -51,6 +53,18 @@ export function Bienvenida() {
       void revisarAlmacen().catch(() => null) // pide protección desde el primer dato
     } catch {
       setErrores({ general: 'No se pudo guardar. Revisa que haya espacio libre en el dispositivo e inténtalo otra vez.' })
+      setGuardando(false)
+    }
+  }
+
+  async function conArchivo(archivo: File) {
+    setErrores({})
+    setGuardando(true)
+    try {
+      await empezarConArchivo(bd, await leerArchivo(archivo))
+      void revisarAlmacen().catch(() => null)
+    } catch (e) {
+      setErrores({ archivo: e instanceof AvisoArchivo ? e.message : 'No se pudo guardar. Revisa que haya espacio libre en el dispositivo.' })
       setGuardando(false)
     }
   }
@@ -124,6 +138,12 @@ export function Bienvenida() {
           </div>
           {error('general')}
           <button className="boton boton-principal min-h-16 w-full text-xl" disabled={guardando}>Empezar</button>
+          <div className="border-t-2 border-borde pt-6">
+            <h2 className="text-2xl">¿Ya tienes un archivo de Sacbé?</h2>
+            <p className="mt-2 mb-4 text-lg">Empieza con tu respaldo o con la lista que te mandó tu coach.</p>
+            <ElegirArchivo etiqueta="Elegir archivo" ocupado={guardando} alElegir={([a]) => void conArchivo(a!)} />
+            <div role="alert">{error('archivo')}</div>
+          </div>
         </div>
       </form>
     </main>

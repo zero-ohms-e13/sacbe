@@ -1,25 +1,12 @@
 import { campos, ficha } from '../juego/biobuzz'
-import { alianzaDe } from '../juego/biobuzz/campo'
-import type { Campo } from '../juego/biobuzz/esquemas'
+import type { Rastro } from '../datos/tipos'
 import { contestado, velocidadTeorica, visible } from '../logica/ficha'
+import { enTexto } from '../logica/texto'
 
 type Datos = Record<string, unknown>
 
-function enTexto(campo: Campo, datos: Datos): string {
-  const v = datos[campo.id]
-  const otro = (o: string) => (o === 'Otro' && datos[`${campo.id}_otro`] ? `Otro: ${datos[`${campo.id}_otro`]}` : o)
-  if (campo.tipo === 'mapa') {
-    const de = (a: 'roja' | 'azul') => (v as string[]).filter((c) => alianzaDe(c) === a).sort().join(', ')
-    return [de('roja') && `Roja: ${de('roja')}`, de('azul') && `Azul: ${de('azul')}`].filter(Boolean).join(' · ')
-  }
-  if (Array.isArray(v)) return v.map(otro).join(', ')
-  if (typeof v === 'boolean') return v ? 'Sí' : 'No'
-  if (typeof v === 'number') return `${Number(v.toFixed(2))}${campo.guardar_en ? ` ${campo.guardar_en}` : ''}`
-  return otro(String(v))
-}
-
 /** Lo que se sabe del robot. Lo vacío dice "Sin preguntar", nunca "No" ni 0. */
-export function ResumenFicha({ datos }: { datos: Datos }) {
+export function ResumenFicha({ datos, historial }: { datos: Datos; historial: Rastro['historial'] }) {
   const velocidad = velocidadTeorica(datos)
   return (
     <div className="grid gap-x-10 gap-y-8 md:grid-cols-2">
@@ -35,8 +22,11 @@ export function ResumenFicha({ datos }: { datos: Datos }) {
                 <div key={c.id} className="mt-3">
                   <dt className="text-base text-suave">{c.pregunta}</dt>
                   <dd className={`text-lg break-words whitespace-pre-line ${contestado(datos[c.id]) ? 'font-semibold' : 'text-suave italic'}`}>
-                    {contestado(datos[c.id]) ? enTexto(c, datos) : 'Sin preguntar'}
+                    {contestado(datos[c.id]) ? enTexto(c, datos[c.id], datos) : 'Sin preguntar'}
                   </dd>
+                  {historial.filter((h) => h.campo === c.id).map((h, i) => (
+                    <dd key={i} className="text-base break-words text-suave">Otra respuesta: {enTexto(c, h.valor)} ({h.autor})</dd>
+                  ))}
                 </div>
               ))}
               {g.id === 'robot' && velocidad !== null && (

@@ -5,21 +5,23 @@ import { Opciones } from '../componentes/Opciones'
 import { Logo, LogoFTC, Placa } from '../componentes/Placa'
 import { bd } from '../datos/bd'
 import { equiposDelEvento } from '../datos/equipos'
+import { faltaRespaldo } from '../datos/respaldo'
 import type { Ajustes } from '../datos/tipos'
 import { cuantoFalta, diasPara, rango } from '../logica/fechas'
 
 export function Inicio({ ajustes }: { ajustes: Ajustes }) {
   const datos = useLiveQuery(async () => {
-    const [espacio, eventos, lista] = await Promise.all([
+    const [espacio, eventos, lista, sinGuardar] = await Promise.all([
       bd.espacios.get(ajustes.espacio_id),
       bd.eventos.where('espacio_id').equals(ajustes.espacio_id).toArray(),
       equiposDelEvento(bd, ajustes),
+      faltaRespaldo(bd, ajustes),
     ])
     const propio = espacio && (await bd.equipos.where('numero').equals(espacio.numero).first())
-    return { propio, eventos, lista }
+    return { propio, eventos, lista, sinGuardar }
   }, [ajustes])
   if (!datos?.propio) return null
-  const { propio, eventos, lista } = datos
+  const { propio, eventos, lista, sinGuardar } = datos
 
   eventos.sort((a, b) => (a.inicio ?? '').localeCompare(b.inicio ?? ''))
   // La cuenta es para el evento donde se trabaja; en Ensayo, para el siguiente.
@@ -78,6 +80,13 @@ export function Inicio({ ajustes }: { ajustes: Ajustes }) {
             <Link to="/equipos/agregar" className="boton boton-principal flex-1 whitespace-nowrap">Agregar equipos</Link>
             {lista.length > 0 && <Link to="/equipos" className="boton flex-1 bg-superficie whitespace-nowrap">Ver lista</Link>}
           </div>
+          {sinGuardar && (
+            <div className="mt-8">
+              <h2 className="text-2xl">{ajustes.modo === 'coach' ? 'Falta un respaldo' : 'Falta enviarle al coach'}</h2>
+              <p className="mt-2 text-lg">Hay datos nuevos que solo están en este dispositivo.</p>
+              <Link to="/datos" className="boton mt-4 w-full bg-superficie">{ajustes.modo === 'coach' ? 'Hacer respaldo' : 'Preparar archivo'}</Link>
+            </div>
+          )}
         </section>
 
           <section>

@@ -160,4 +160,6 @@ export interface Ajustes {
   scout: number
   /** El PIN no se guarda, solo su huella. Evita miradas; no es seguridad fuerte. */
   pin: { sal: string; huella: string } | null
+  /** Cuándo se hizo el último archivo con lo capturado. */
+  ultimo_archivo?: string
 }
