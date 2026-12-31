@@ -1,62 +1,43 @@
-// De dónde sale el directorio. Hoy es una muestra; con la base en la nube solo cambia este archivo.
+// De dónde sale el directorio: de la nube si hay una dirección configurada, o de la muestra.
 // Aquí no se lee nada del scouting: esta parte es pública.
 import { useEffect, useState } from 'react'
 import { simple } from '../datos/catalogo'
-import { demo } from './demo'
-import type { Consejo, Directorio, EquipoGuardado, EquipoPublico, Solicitud, SolicitudGuardada } from './esquema'
+import type { Directorio, EquipoGuardado, EquipoPublico, Formularios, SolicitudGuardada } from './esquema'
 
-/** La muestra vive en la memoria de la página: al recargar, empieza de nuevo. */
-let muestra: { equipos: EquipoGuardado[]; consejos: Consejo[]; solicitudes: SolicitudGuardada[] } = structuredClone(demo)
-
-export const leerDirectorio = async (): Promise<Directorio> => ({
-  equipos: muestra.equipos.map((e) => ({ ...e, contactos: e.contactos.filter((c) => c.publico).map(({ tipo, valor }) => ({ tipo, valor })) })),
-  consejos: muestra.consejos,
-})
-
-export async function enviarSolicitud(s: Solicitud): Promise<void> {
-  muestra = { ...muestra, solicitudes: [...muestra.solicitudes, { ...s, id: crypto.randomUUID(), creado_at: new Date().toISOString(), estado: 'pendiente', motivo: null }] }
+export interface Panel { equipos: EquipoGuardado[]; solicitudes: SolicitudGuardada[] }
+interface Fuente {
+  leerDirectorio: () => Promise<Directorio>
+  enviar: <F extends keyof Formularios>(formulario: F, valores: Formularios[F]) => Promise<void>
+  // Solo administradores. La base revisa los permisos; la pantalla solo los muestra.
+  esAdmin: () => Promise<boolean>
+  entrar: (correo: string, clave: string) => Promise<'ok' | 'mal' | 'no_admin'>
+  salir: () => Promise<void>
+  leerPanel: () => Promise<Panel>
+  leerLogo: (id: string) => Promise<{ logo: string | null }>
+  /** Puede regresar un aviso si se aprobó pero algo quedó pendiente. */
+  aprobar: (id: string, equipo?: EquipoGuardado) => Promise<string | void>
+  rechazar: (id: string, motivo: string) => Promise<void>
+  reabrir: (id: string) => Promise<void>
 }
 
-// ---------- Solo administradores ----------
-export type Panel = Pick<typeof muestra, 'equipos' | 'solicitudes'>
-export const leerPanel = async (): Promise<Panel> => muestra
+export const conNube = !!import.meta.env.VITE_SUPABASE_URL
+const fuente = (): Promise<Fuente> => (conNube ? import('./nube') : import('./muestra'))
+const leerDirectorio = async () => (await fuente()).leerDirectorio()
+const leerPanel = async () => (await fuente()).leerPanel()
+export const enviarSolicitud: Fuente['enviar'] = async (...a) => (await fuente()).enviar(...a)
+export const esAdmin: Fuente['esAdmin'] = async () => (await fuente()).esAdmin()
+export const entrar: Fuente['entrar'] = async (...a) => (await fuente()).entrar(...a)
+export const salir: Fuente['salir'] = async () => (await fuente()).salir()
+export const leerLogo: Fuente['leerLogo'] = async (id) => (await fuente()).leerLogo(id)
+export const aprobar: Fuente['aprobar'] = async (...a) => (await fuente()).aprobar(...a)
+export const rechazar: Fuente['rechazar'] = async (...a) => (await fuente()).rechazar(...a)
+export const reabrir: Fuente['reabrir'] = async (id) => (await fuente()).reabrir(id)
 
-/** Solo cambia si sigue en `desde`: otra persona pudo resolverla antes. */
-function cambiarSolicitud(id: string, desde: SolicitudGuardada['estado'], cambio: Pick<SolicitudGuardada, 'estado' | 'motivo'>) {
-  if (muestra.solicitudes.find((s) => s.id === id)?.estado !== desde) throw new Error('Ya se había resuelto')
-  return muestra.solicitudes.map((s) => (s.id === id ? { ...s, ...cambio } : s))
-}
-
-/** Aprueba y aplica. `equipo` son los datos ya corregidos, cuando pidieron una corrección. */
-export async function aprobar(id: string, equipo?: EquipoGuardado): Promise<void> {
-  const s = muestra.solicitudes.find((x) => x.id === id)
-  if (s?.estado !== 'pendiente') throw new Error('Ya se había resuelto')
-  const existe = muestra.equipos.some((e) => e.numero === s.datos.numero)
-  if (existe === (s.tipo === 'publicar')) throw new Error(existe ? 'Ya está en el directorio' : 'No está en el directorio')
-  let { equipos, consejos } = muestra
-  if (s.tipo === 'publicar') equipos = [...equipos, s.datos]
-  if (s.tipo === 'corregir') {
-    if (equipo?.numero !== s.datos.numero) throw new Error('Falta la corrección')
-    equipos = equipos.map((e) => (e.numero === equipo.numero ? equipo : e))
-  }
-  if (s.tipo === 'baja') {
-    equipos = equipos.filter((e) => e.numero !== s.datos.numero)
-    consejos = consejos.filter((c) => c.numero !== s.datos.numero)
-  }
-  if (s.tipo === 'consejo') consejos = [...consejos, { id: s.id, numero: s.datos.numero, tema: s.datos.tema, titulo: s.datos.titulo, texto: s.datos.texto }]
-  muestra = { equipos, consejos, solicitudes: cambiarSolicitud(id, 'pendiente', { estado: 'aprobada', motivo: null }) }
-}
-export async function rechazar(id: string, motivo: string): Promise<void> {
-  if (!motivo.trim()) throw new Error('Falta el motivo')
-  muestra = { ...muestra, solicitudes: cambiarSolicitud(id, 'pendiente', { estado: 'rechazada', motivo }) }
-}
-/** Una rechazada se puede volver a revisar. */
-export async function reabrir(id: string): Promise<void> {
-  muestra = { ...muestra, solicitudes: cambiarSolicitud(id, 'rechazada', { estado: 'pendiente', motivo: null }) }
-}
+/** Un error que ya dice qué pasó y qué hacer. */
+export class ErrorClaro extends Error {}
 
 /** `undefined` mientras carga y `null` si no se pudo traer. */
-function usarLectura<T>(leer: () => Promise<T>): T | null | undefined {
+export function usarLectura<T>(leer: () => Promise<T>): T | null | undefined {
   const [d, setD] = useState<T | null>()
   useEffect(() => {
     let vigente = true

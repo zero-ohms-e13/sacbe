@@ -13,6 +13,7 @@
   "dependencies": {
     "@fontsource/chakra-petch": "^6.0.2",
     "@fontsource/ibm-plex-sans": "^6.0.2",
+    "@supabase/supabase-js": "^2.121.0",
     "dexie": "^4.4.7",
     "dexie-react-hooks": "^4.4.0",
     "jsqr": "^1.4.0",

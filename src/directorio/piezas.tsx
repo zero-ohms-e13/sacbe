@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState, type ReactNode, type SubmitEvent } from 'react'
 import { Link } from 'react-router'
 import type { z } from 'zod'
+import { conNube, ErrorClaro } from './datos'
 import { erroresDe } from './esquema'
 
 export function usarTitulo(titulo: string) {
@@ -48,6 +49,7 @@ export function Formulario<E extends z.ZodType>({ esquema, valores, enviar: mand
 }) {
   const [errores, setErrores] = useState<Record<string, string>>({})
   const [estado, setEstado] = useState<'llenando' | 'enviando' | 'listo' | 'fallo'>('llenando')
+  const [falla, setFalla] = useState('')
   const forma = useRef<HTMLFormElement>(null)
   const final = useRef<HTMLHeadingElement>(null)
   useEffect(() => { if (estado === 'listo') { window.scrollTo(0, 0); final.current?.focus({ preventScroll: true }) } }, [estado])
@@ -63,15 +65,16 @@ export function Formulario<E extends z.ZodType>({ esquema, valores, enviar: mand
     try {
       await mandar(r.data)
       setEstado(listo ? 'listo' : 'llenando')
-    } catch {
+    } catch (x) {
+      setFalla(x instanceof ErrorClaro ? x.message : 'No se pudo enviar. Revisa tu internet y vuelve a intentar; lo que escribiste sigue aquí.')
       setEstado('fallo')
     }
   }
   if (estado === 'listo') {
     return (
       <div className="max-w-prose">
-        <h2 ref={final} tabIndex={-1} className="text-3xl outline-none">Así se vería al enviarlo</h2>
-        <p className="mt-3 text-lg font-semibold">Esto es una muestra: no se mandó a nadie y se borra al recargar la página.</p>
+        <h2 ref={final} tabIndex={-1} className="text-3xl outline-none">{conNube ? 'Lo recibimos' : 'Así se vería al enviarlo'}</h2>
+        {!conNube && <p className="mt-3 text-lg font-semibold">Esto es una muestra: no se mandó a nadie y se borra al recargar la página.</p>}
         <div className="mt-3 space-y-3 text-lg">{listo}</div>
         <Link to="/directorio" className="boton boton-principal mt-6">Ver el directorio</Link>
       </div>
@@ -82,7 +85,7 @@ export function Formulario<E extends z.ZodType>({ esquema, valores, enviar: mand
     <form ref={forma} noValidate onSubmit={(e) => void enviar(e)} className="max-w-2xl space-y-6">
       {children(errores)}
       <p role="alert" className="text-lg font-semibold text-error empty:hidden">
-        {estado === 'fallo' ? 'No se pudo enviar. Revisa tu internet y vuelve a intentar; lo que escribiste sigue aquí.'
+        {estado === 'fallo' ? falla
           : faltan > 0 && (faltan === 1 ? 'Falta revisar 1 respuesta.' : `Falta revisar ${faltan} respuestas.`)}
       </p>
       <button disabled={estado === 'enviando'} className="boton boton-principal min-h-16 w-full text-xl">{estado === 'enviando' ? 'Enviando…' : boton}</button>

@@ -28,7 +28,12 @@ La primera prueba los cálculos y los datos. La segunda abre la app compilada en
 
 ## Ver el directorio (muestra)
 
-`npm run dev` y abre `/directorio`. Trae equipos inventados y los formularios no mandan nada. En `/admin` se aprueban o rechazan las solicitudes; todo vuelve a empezar al recargar. No va en la versión publicada: `npm run build` lo deja fuera.
+`npm run dev` y abre `/directorio`. Trae equipos inventados y los formularios no mandan nada. En `/admin` se aprueban o rechazan las solicitudes; todo vuelve a empezar al recargar.
+
+Para usar la base de Supabase en vez de la muestra, crea `.env.development.local` (no se sube) con `VITE_SUPABASE_URL` y `VITE_SUPABASE_LLAVE`, la llave **publicable**. La secreta no se usa aquí.
+
+- Cambios a la base: una migración nueva en `supabase/migrations/`, y después `supabase/pruebas/permisos.sql` en el editor SQL.
+- Cambios a los formularios (`src/directorio/esquema.ts` o `recibir.ts`): `node herramientas/funcion.mjs` y volver a subir `supabase/functions/solicitud/index.ts`. No va en la versión publicada: `npm run build` lo deja fuera.
 
 ## Actualizar los equipos y regionales
 

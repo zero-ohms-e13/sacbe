@@ -64,7 +64,10 @@ describe('la base completa', () => {
       "select relname, relrowsecurity from pg_class where relnamespace = 'public'::regnamespace and relkind in ('r','v','m','p','f')")
     expect(rows.map((r) => r.relname).sort()).toEqual([...SCOUTING, ...PUBLICAS, ...OTRAS].sort())
     expect(rows.filter((r) => !r.relrowsecurity)).toEqual([])
-    expect((await pg.query("select proname from pg_proc where pronamespace = 'public'::regnamespace")).rows).toEqual([])
+    // Las únicas que se pueden llamar desde internet. Corren con los permisos de quien las llama.
+    expect((await pg.query(`select proname, prosecdef, (select string_agg(r, ',') from unnest(array['anon','authenticated','service_role']) r where has_function_privilege(r, p.oid, 'execute')) quien
+      from pg_proc p where pronamespace = 'public'::regnamespace order by 1`)).rows).toEqual([
+      { proname: 'aprobar_solicitud', prosecdef: false, quien: 'authenticated' }, { proname: 'recibir_solicitud', prosecdef: false, quien: 'service_role' }])
     // Las funciones que se saltan las políticas no pueden depender de la ruta de búsqueda.
     expect((await pg.query("select proname from pg_proc where pronamespace = 'privado'::regnamespace and not coalesce(proconfig::text like '%search_path=%', false)")).rows).toEqual([])
   })

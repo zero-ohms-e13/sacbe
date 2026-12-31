@@ -3,8 +3,8 @@ import { demo } from '../../src/directorio/demo'
 import { correoParaConfirmar, revisar } from '../../src/directorio/revision'
 
 // Cada prueba empieza con la muestra completa.
-let d: typeof import('../../src/directorio/datos')
-beforeEach(async () => { vi.resetModules(); d = await import('../../src/directorio/datos') })
+let d: typeof import('../../src/directorio/muestra')
+beforeEach(async () => { vi.resetModules(); d = await import('../../src/directorio/muestra') })
 const de = (id: string) => demo.solicitudes.find((s) => s.id === id)!
 const avisos = (id: string, catalogo?: { nombre: string } | null) => revisar(de(id), demo.equipos, demo.solicitudes, catalogo).map((a) => a.tipo)
 
@@ -44,7 +44,7 @@ test('no se duplica un equipo ni se corrige otro', async () => {
 test('la baja quita al equipo con sus consejos', async () => {
   await d.aprobar('s5')
   expect((await d.leerDirectorio()).consejos.some((c) => c.numero === 90002)).toBe(true)
-  await d.enviarSolicitud({ tipo: 'baja', datos: { numero: 90002, mensaje: '', correo: 'equipo90002@equipo.example', adulto: true } })
+  await d.enviar('cambio', { numero: 90002, tipo: 'baja', mensaje: '', correo: 'equipo90002@equipo.example', adulto: true })
   await d.aprobar((await d.leerPanel()).solicitudes.at(-1)!.id)
   const { equipos, consejos } = await d.leerDirectorio()
   expect([...equipos, ...consejos].some((x) => x.numero === 90002)).toBe(false)

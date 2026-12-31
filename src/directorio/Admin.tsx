@@ -1,11 +1,11 @@
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router'
 import { Opciones } from '../componentes/Opciones'
 import { Logo, Placa } from '../componentes/Placa'
 import { usarCatalogo, usarPaises } from '../componentes/usarCatalogo'
 import { CamposContacto, CamposEquipo } from './campos'
 import { TarjetaConsejo } from './Consejos'
-import { aprobar, lugarDe, reabrir, rechazar, usarPanel, type Panel } from './datos'
+import { aprobar, leerLogo, lugarDe, reabrir, rechazar, usarLectura, usarPanel, type Panel } from './datos'
 import { canales, esquemaEdicion, reservados, type Canal, type EquipoGuardado, type SolicitudGuardada } from './esquema'
 import { Campo, Casilla, Formulario, usarTitulo } from './piezas'
 import { correoParaConfirmar, revisar, titulos, type Aviso } from './revision'
@@ -103,17 +103,22 @@ function Revision({ s, panel }: { s: SolicitudGuardada; panel: Panel }) {
   const [confirmado, setConfirmado] = useState(false)
   const [error, setError] = useState('')
   const [falla, setFalla] = useState('')
+  const [ocupado, setOcupado] = useState(false)
   const zona = useRef<HTMLDivElement>(null)
   useEffect(() => { if (error) zona.current?.querySelector('input')?.focus() }, [error])
 
-  async function resolver(accion: () => Promise<void>, hecho: string) {
+  async function resolver(accion: () => Promise<string | void>, hecho: string) {
+    if (ocupado) return
     setFalla('')
+    setOcupado(true)
+    let aviso: string | void
     try {
-      await accion()
+      aviso = await accion()
     } catch {
+      setOcupado(false)
       return setFalla('No se pudo guardar. Quizá alguien más ya la resolvió. Vuelve a abrir las solicitudes.')
     }
-    await ir('/admin', { state: { hecho } })
+    await ir('/admin', { state: { hecho: [hecho, aviso].filter(Boolean).join(' ') } })
   }
   async function aceptar(equipo?: EquipoGuardado) {
     if (!confirmado) return setError('Primero confirma con el equipo')
@@ -184,16 +189,21 @@ function Contenido({ s }: { s: SolicitudGuardada }) {
   if (s.tipo !== 'publicar') {
     return <p className="text-lg whitespace-pre-line">{s.datos.mensaje || 'Piden quitar al equipo. No dejaron mensaje.'}</p>
   }
-  const e = s.datos
+  return <Registro id={s.id} e={s.datos} />
+}
+
+function Registro({ id, e }: { id: string; e: EquipoGuardado }) {
+  const logo = usarLectura(useCallback(() => leerLogo(id), [id]))
   return (
     <>
       <div className="flex items-start gap-4">
-        <Logo ruta={e.logo} nombre={e.nombre} grande />
+        <Logo ruta={logo?.logo} nombre={e.nombre} grande />
         <div className="min-w-0">
           <p className="font-titulo text-2xl font-semibold break-words">{e.nombre}</p>
           <p className="text-lg">{lugarDe(e)}</p>
         </div>
       </div>
+      {logo === null && <p role="alert" className="mt-4 text-lg font-semibold text-error">No se pudo abrir su logo. Recarga la página antes de aprobar.</p>}
       {e.descripcion && <p className="mt-4 text-lg">{e.descripcion}</p>}
       <dl className="mt-4 grid gap-4 sm:grid-cols-2">
         {e.escuela && <Dato titulo="Escuela">{e.escuela}</Dato>}

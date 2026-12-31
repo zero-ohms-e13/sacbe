@@ -131,3 +131,14 @@ La migración parte de `contexto/esquema.sql`, que se conserva como referencia. 
 - **Una corrección la escribe el administrador sobre los datos actuales**, y pasa por las mismas reglas que un registro.
 - **Rechazar pide motivo y se puede deshacer.** La app no manda correos.
 - **Hoy `/admin` está abierto porque es una muestra y no se publica.** Con la base conectada pedirá una cuenta de administrador, y los permisos los revisa la base, no la pantalla.
+
+## 30 de diciembre de 2026: Fase 2, directorio conectado a la base
+
+- **`datos.ts` elige de dónde leer:** la nube si hay dirección configurada, o la muestra. Las pruebas usan siempre la muestra.
+- **La función `solicitud` repite las reglas del formulario**, porque cualquiera puede llamarla sin la app. Se genera en un solo archivo desde el mismo código, y una prueba revisa que esté al día.
+- **Límite de 10 solicitudes por hora por conexión y 300 al día entre todos.** Se cuenta con una huella que no permite saber la dirección y se borra en un día. Falta el captcha antes de publicar.
+- **Aprobar es un solo paso dentro de la base** (`aprobar_solicitud`): si algo falla, no cambia nada. Corre con los permisos de quien la llama.
+- **El logo se sube después de aprobar**, porque el bucket solo acepta los de equipos publicados. Si falla, se avisa.
+- **Una baja borra también las solicitudes resueltas de ese equipo**, que tenían su correo. Queda solo la petición de baja.
+- **La parte pública y la del administrador usan conexiones separadas.** Así, aunque haya entrado un administrador, el directorio enseña solo lo público.
+- **La sesión del administrador se olvida al cerrar la pestaña.**

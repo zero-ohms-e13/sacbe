@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { Link, Navigate, NavLink, Outlet, Route, Routes, useLocation, useNavigationType } from 'react-router'
+import { Puerta } from './Puerta'
 import { Solicitud, Solicitudes } from './Admin'
 import { Buscador } from './Buscador'
 import { Cambio } from './Cambio'
@@ -70,10 +71,11 @@ export default function Directorio() {
         <Route path=":numero/cambio" element={<Cambio />} />
         <Route path="*" element={<Navigate to="/directorio" replace />} />
       </Route>
-      {/* En la muestra cualquiera entra. Con la base en la nube pedirá una cuenta de administrador. */}
       <Route path="admin" element={<Marco admin />}>
-        <Route index element={<Solicitudes />} />
-        <Route path=":id" element={<Solicitud />} />
+        <Route element={<Puerta />}>
+          <Route index element={<Solicitudes />} />
+          <Route path=":id" element={<Solicitud />} />
+        </Route>
       </Route>
     </Routes>
   )

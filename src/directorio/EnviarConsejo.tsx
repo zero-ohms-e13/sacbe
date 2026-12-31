@@ -12,7 +12,7 @@ export function EnviarConsejo() {
       <h1 className="text-4xl">Compartir un consejo</h1>
       <p className="mt-2 max-w-prose text-lg">Se publica con el nombre del equipo, después de revisarlo. No escribas nombres ni teléfonos de personas.</p>
       <div className="mt-6">
-        <Formulario esquema={esquemaConsejo} valores={v} boton="Enviar consejo" enviar={(datos) => enviarSolicitud({ tipo: 'consejo', datos })}
+        <Formulario esquema={esquemaConsejo} valores={v} boton="Enviar consejo" enviar={() => enviarSolicitud('consejo', v)}
           listo={<p>Un administrador lo revisa. Si falta algo, escribimos al correo del equipo.</p>}>
           {(errores) => (
             <>

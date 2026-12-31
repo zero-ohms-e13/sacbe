@@ -12,13 +12,14 @@ export function Cambio() {
   const [mensaje, setMensaje] = useState('')
   const [correo, setCorreo] = useState('')
   const [adulto, setAdulto] = useState(false)
+  // El tipo sin elegir también se revisa: por eso puede ir vacío.
+  const valores = { numero, tipo: tipo as 'corregir', mensaje, correo, adulto }
   return (
     <div className="contenido pt-8">
       <h1 className="text-4xl">Cambios al equipo {numero}</h1>
       <div className="mt-6">
-        {/* El tipo sin elegir también se revisa: por eso puede ir vacío. */}
-        <Formulario esquema={esquemaCambio} valores={{ numero, tipo: tipo as 'corregir', mensaje, correo, adulto }} boton="Enviar"
-          enviar={({ tipo: t, ...datos }) => enviarSolicitud({ tipo: t, datos })}
+        <Formulario esquema={esquemaCambio} valores={valores} boton="Enviar"
+          enviar={() => enviarSolicitud('cambio', valores)}
           listo={<p>Antes de cambiar algo, escribimos al correo registrado del equipo para confirmar que fueron ustedes.</p>}>
           {(errores) => (
             <>

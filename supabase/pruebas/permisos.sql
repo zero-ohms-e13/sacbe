@@ -11,7 +11,7 @@ declare
     jsonb_build_object('q', 'scout A', 'u', u[2], 'e', a, 'coach', false), jsonb_build_object('q', 'en pausa', 'u', u[4]),
     jsonb_build_object('q', 'administrador', 'u', u[5]), jsonb_build_object('q', 'sin equipo', 'u', u[6]));
   scouting text[] := array['equipos','contactos','eventos','evento_equipos','fichas','puntajes','partidos','observaciones','medios','valoraciones','borrados'];
-  p jsonb; t text; e uuid; rol text; r text; esperado text; ajenas int; total int; fila jsonb; dir uuid; dir2 uuid;
+  p jsonb; t text; e uuid; rol text; r text; esperado text; ajenas int; total int; fila jsonb; sol uuid; dir uuid; dir2 uuid;
   pruebas int := 0; fallas text[] := '{}';
 begin
   -- ---------- Datos inventados ----------
@@ -24,7 +24,7 @@ begin
   insert into public.directorio (numero, nombre) values (99994, 'Sin publicar') returning id into dir2;
   insert into public.directorio_contactos (directorio_id, tipo, valor, publico) values (dir, 'web', 'si', true), (dir, 'correo', 'no', false), (dir2, 'web', 'no', true);
   insert into public.consejos (directorio_id, tema, titulo, texto, aprobado) values (dir, 'otro', 'si', 'x', true), (dir, 'otro', 'no', 'x', false), (dir2, 'otro', 'no', 'x', true);
-  insert into public.solicitudes (tipo, datos) values ('publicar', '{}');
+  insert into public.solicitudes (tipo, datos) values ('publicar', '{"numero":99990,"nombre":"Nuevo","acepta_mentoria":false,"contactos":[{"tipo":"correo","valor":"a@b.example","publico":false}]}') returning id into sol;
   foreach e in array array[a, b, c] loop
     insert into public.equipos (espacio_id, id, numero, nombre, autor, dispositivo, actualizado_at) values (e, i[1], 99995, 'Observado', 'Scout 1', 'd', now());
     insert into public.contactos (espacio_id, id, equipo_id, tipo, valor, actualizado_at) values (e, i[2], i[1], 'web', 'x', now());
@@ -146,7 +146,9 @@ begin
       format('insert into public.miembros values (%L, %L, ''coach'', ''Coach 2'')', u[6], b),
       'update public.miembros set rol = ''coach''',
       'delete from public.espacios',
-      'insert into public.solicitudes (tipo, datos) values (''publicar'', ''{}'')'] loop
+      'insert into public.solicitudes (tipo, datos) values (''publicar'', ''{}'')',
+      'select public.recibir_solicitud(''publicar'', ''{}'', null, ''x'')',
+      'select * from privado.envios'] loop
       begin
         execute format('set local role %I', rol);
         execute t;
@@ -155,7 +157,25 @@ begin
       execute 'reset role';
       pruebas := pruebas + 1; if r <> 'sin permiso' then fallas := fallas || format('%s: %s (%s)', p->>'q', left(t, 60), r); end if;
     end loop;
+
+    -- Aprobar es solo del administrador.
+    begin
+      execute format('set local role %I', rol);
+      perform public.aprobar_solicitud(sol);
+      select count(*)::text into r from public.directorio_contactos where directorio_id = (select id from public.directorio where numero = 99990 and publicado);
+      raise exception 'deshacer' using errcode = 'P0999';
+    exception when insufficient_privilege then r := 'sin permiso'; when sqlstate 'P0999' then null; when others then r := sqlstate; end;
+    execute 'reset role';
+    pruebas := pruebas + 1; if r <> (case when p->>'q' = 'administrador' then '1' else 'sin permiso' end) then fallas := fallas || format('%s aprueba: %s', p->>'q', r); end if;
   end loop;
+
+  -- La función que recibe solicitudes frena a quien manda muchas.
+  begin
+    set local role service_role;
+    for total in 1..11 loop r := public.recibir_solicitud('baja', '{"numero":99990}', null, 'prueba'); end loop;
+  exception when others then r := sqlstate; end;
+  execute 'reset role';
+  pruebas := pruebas + 1; if r <> 'espera' then fallas := fallas || format('recibir solicitudes: %s', r); end if;
 
   raise exception 'SACBE: % pruebas, % fallas %', pruebas, cardinality(fallas), array_to_string(fallas, ' | ');
 end $prueba$;

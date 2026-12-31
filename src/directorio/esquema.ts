@@ -40,14 +40,14 @@ const sinTelefono = (t: string) => !/(?:\d[\s().-]*){10,}/.test(t)
 const abierto = (max: number) => z.string().trim().max(max, `Usa ${max} letras o menos`).refine(sinTelefono, 'Quita el teléfono. Aquí no se publican.')
 const opcional = (max: number) => abierto(max).transform((t) => t || null)
 const numero = z.string().trim().regex(/^[1-9]\d{0,4}$/, 'Escribe un número del 1 al 99999').transform(Number)
-const correo = z.string().trim().min(1, 'Escribe el correo del equipo').refine((v) => enlaceDe({ tipo: 'correo', valor: v }) !== null, 'Ese correo no está completo')
+const correo = z.string().trim().min(1, 'Escribe el correo del equipo').max(200, 'Ese correo es demasiado largo').refine((v) => enlaceDe({ tipo: 'correo', valor: v }) !== null, 'Ese correo no está completo')
 const acepta = (mensaje: string) => z.boolean().refine((v) => v, mensaje)
 const ADULTO = 'Esto lo debe enviar un adulto del equipo'
 
 const datosEquipo = z.object({
   numero,
   nombre: abierto(200).pipe(z.string().min(1, 'Escribe el nombre del equipo')),
-  pais: z.string().min(1, 'Elige el país'),
+  pais: z.string().min(1, 'Elige el país').max(80),
   estado: opcional(80), ciudad: opcional(80), escuela: opcional(200),
   anio_rookie: z.string().trim().refine((t) => t === '' || (/^\d{4}$/.test(t) && Number(t) >= 2005 && Number(t) <= new Date().getFullYear()), 'Escribe el año con 4 números, por ejemplo 2024')
     .transform((t) => (t ? Number(t) : null)),
@@ -62,7 +62,7 @@ const datosEquipo = z.object({
     }
   }),
   publicos: z.array(z.enum(listaCanales)),
-  logo: z.string().startsWith('data:image/png;base64,').max(300_000, 'Ese logo pesa demasiado').nullable(),
+  logo: z.string().max(300_000, 'Ese logo pesa demasiado').regex(/^data:image\/png;base64,[A-Za-z0-9+/]+=*$/).nullable(),
 })
 function conContactos({ correo: c, redes, publicos, ...equipo }: z.output<typeof datosEquipo>, ctx: z.RefinementCtx): EquipoGuardado {
   const contactos: EquipoGuardado['contactos'] = []
@@ -75,8 +75,8 @@ function conContactos({ correo: c, redes, publicos, ...equipo }: z.output<typeof
   }
   return { ...equipo, contactos }
 }
-/** Lo que corrige un administrador. Los logos de la muestra son SVG. */
-export const esquemaEdicion = datosEquipo.extend({ logo: z.string().startsWith('data:image/').max(300_000, 'Ese logo pesa demasiado').nullable() }).transform(conContactos)
+/** Lo que corrige un administrador. El logo que ya tenía es un enlace, o un SVG en la muestra. */
+export const esquemaEdicion = datosEquipo.extend({ logo: z.string().max(300_000, 'Ese logo pesa demasiado').regex(/^(data:image\/|https:\/\/)/).nullable() }).transform(conContactos)
 export const esquemaRegistro = datosEquipo.extend({ adulto: acepta(ADULTO), autoriza: acepta('Falta autorizar la publicación') })
   .transform(({ adulto: _, autoriza: _a, ...datos }, ctx) => conContactos(datos, ctx))
 export type Registro = z.output<typeof esquemaRegistro>
@@ -102,6 +102,20 @@ export type Solicitud =
   | { tipo: 'publicar'; datos: Registro }
   | { tipo: 'corregir' | 'baja'; datos: Omit<z.output<typeof esquemaCambio>, 'tipo'> }
   | { tipo: 'consejo'; datos: z.output<typeof esquemaConsejo> }
+
+/** Lo que se escribe en cada formulario, antes de revisarlo. */
+export interface Formularios {
+  registro: z.input<typeof esquemaRegistro>
+  cambio: z.input<typeof esquemaCambio>
+  consejo: z.input<typeof esquemaConsejo>
+}
+/** Revisa un formulario y lo vuelve solicitud. Falla con ZodError. Lo usan la función del servidor y la muestra. */
+export function aSolicitud(formulario: unknown, valores: unknown): Solicitud {
+  if (formulario === 'registro') return { tipo: 'publicar', datos: esquemaRegistro.parse(valores) }
+  if (formulario === 'consejo') return { tipo: 'consejo', datos: esquemaConsejo.parse(valores) }
+  const { tipo, ...datos } = esquemaCambio.parse(valores)
+  return { tipo, datos }
+}
 
 export type SolicitudGuardada = Solicitud & {
   id: string

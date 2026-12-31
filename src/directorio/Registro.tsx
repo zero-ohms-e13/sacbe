@@ -16,6 +16,7 @@ export function Registro() {
   const nombrePais = usarPaises()?.paises.find((p) => p.id === pais)?.nombre ?? (pais === 'mexico' ? 'México' : '')
   const deCatalogo = usarCatalogo(pais)?.equipos.find((e) => e.numero === Number(v.numero))
   const yaEsta = usarDirectorio()?.equipos.find((e) => e.numero === Number(v.numero))
+  const valores = { ...v, pais: nombrePais }
   const usado = deCatalogo && v.nombre === deCatalogo.nombre
 
   return (
@@ -23,7 +24,7 @@ export function Registro() {
       <h1 className="text-4xl">Registrar equipo</h1>
       <p className="mt-2 max-w-prose text-lg">Lo llena un adulto del equipo. Un administrador lo revisa antes de publicarlo, y pueden pedir la baja cuando quieran.</p>
       <div className="mt-8">
-        <Formulario esquema={esquemaRegistro} valores={{ ...v, pais: nombrePais }} boton="Enviar registro" enviar={(datos) => enviarSolicitud({ tipo: 'publicar', datos })}
+        <Formulario esquema={esquemaRegistro} valores={valores} boton="Enviar registro" enviar={() => enviarSolicitud('registro', valores)}
           listo={<ol className="list-decimal space-y-2 pl-6"><li>Escribimos al correo del equipo para confirmar.</li><li>Un administrador revisa los datos.</li><li>El equipo aparece en el directorio.</li></ol>}>
           {(errores) => (
             <>

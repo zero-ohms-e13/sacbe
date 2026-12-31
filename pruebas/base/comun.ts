@@ -31,7 +31,7 @@ export async function crearBase(abierta = true) {
 
 export type Fila = Record<string, unknown>
 export interface Resultado { filas: Fila[]; tocadas: number; error: string | null }
-/** 'publico' = sin entrar; otro texto = id de la cuenta. */
+/** 'publico' = sin entrar; 'servidor' = la Edge Function; otro texto = id de la cuenta. */
 export type Quien = string
 
 /** Corre algo con los permisos de alguien. Todo se deshace al final, salvo con `guardar`. */
@@ -39,8 +39,8 @@ export async function como(pg: PGlite, quien: Quien, sql: string, datos: unknown
   let r: Resultado = { filas: [], tocadas: 0, error: null }
   await pg.transaction(async (tx) => {
     if (antes) await tx.exec(antes)
-    await tx.query("select set_config('request.jwt.claim.sub', $1, true)", [quien === 'publico' ? '' : quien])
-    await tx.exec(`set local role ${quien === 'publico' ? 'anon' : 'authenticated'}`)
+    await tx.query("select set_config('request.jwt.claim.sub', $1, true)", [quien === 'publico' || quien === 'servidor' ? '' : quien])
+    await tx.exec(`set local role ${quien === 'publico' ? 'anon' : quien === 'servidor' ? 'service_role' : 'authenticated'}`)
     try {
       const q = await tx.query<Fila>(sql, datos)
       r = { filas: q.rows, tocadas: q.affectedRows ?? 0, error: null }
