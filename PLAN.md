@@ -259,7 +259,7 @@ Se trabaja en la rama `fase-2`. La app publicada no cambia hasta después del re
 | Parte | Estado |
 |---|---|
 | 1. Base de datos y permisos | **Aplicada en el proyecto `sacbe` de la cuenta del equipo** el 30 de diciembre de 2026, y probada ahí: 438 pruebas, 0 fallas. Está vacía y la app todavía no se conecta |
-| 2. Directorio público | **Pantallas listas con equipos inventados** (`src/directorio/`): buscador, perfil, consejos, registro, correcciones y bajas. Faltan la conexión a la base, el captcha y la pantalla del administrador |
+| 2. Directorio público | **Pantallas listas con equipos inventados** (`src/directorio/`): buscador, perfil, consejos, registro, correcciones, bajas y la pantalla del administrador (`/admin`). Faltan la conexión a la base, el captcha y traer el CSV del formulario de Google |
 | 3. Cuentas y sincronización | Pendiente |
 | 4. Compartir el robot propio (D14) | Tabla lista; faltan las pantallas |
 

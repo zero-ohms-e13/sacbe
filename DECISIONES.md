@@ -122,3 +122,12 @@ La migración parte de `contexto/esquema.sql`, que se conserva como referencia. 
 - **`20261230000000_base.sql` ya no se edita.** Cualquier cambio va en una migración nueva. Como no se aplicó con la herramienta de Supabase, su historial de migraciones está vacío: si después se usa, primero hay que marcar esta como aplicada.
 - **`supabase/pruebas/permisos.sql` repite las pruebas en el proyecto real.** Se pega en el editor SQL, usa datos inventados y siempre termina en error a propósito, para que se deshaga todo. El resultado bueno dice "0 fallas". Hay que correrla después de cada cambio a la base.
 - **Una solicitud rechazada siempre lleva motivo.** Lo exige la base.
+
+## 30 de diciembre de 2026: Fase 2, pantalla del administrador
+
+- **La app avisa y una persona decide.** Compara el número y el nombre con los datos públicos de FTC, el correo con el registrado y busca solicitudes repetidas.
+- **Solo un número repetido, o uno que ya no está en el directorio, impide aprobar.** Lo demás es aviso, porque puede ser un equipo nuevo.
+- **Antes de aprobar hay que marcar que el equipo confirmó por correo.** En cambios, bajas y consejos se escribe al correo ya registrado, no al que venga en la solicitud.
+- **Una corrección la escribe el administrador sobre los datos actuales**, y pasa por las mismas reglas que un registro.
+- **Rechazar pide motivo y se puede deshacer.** La app no manda correos.
+- **Hoy `/admin` está abierto porque es una muestra y no se publica.** Con la base conectada pedirá una cuenta de administrador, y los permisos los revisa la base, no la pantalla.

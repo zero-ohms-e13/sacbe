@@ -51,7 +51,7 @@ test('registro: marca lo que falta, usa datos públicos y no manda nada', async 
   await expect(page.getByLabel('Instagram')).toBeFocused()
   await page.getByLabel('Instagram').fill('@equipo.prueba')
   await page.getByRole('button', { name: 'Enviar registro' }).click()
-  await expect(page.getByText('Esto es una muestra: no se mandó ni se guardó nada.')).toBeVisible()
+  await expect(page.getByText('Esto es una muestra: no se mandó a nadie y se borra al recargar la página.')).toBeVisible()
   expect(enviados).toEqual([])
 })
 
@@ -76,7 +76,7 @@ test('consejos por tema, compartir uno y pedir la baja', async ({ page }) => {
   await page.getByLabel('Correo del equipo').fill('prueba@equipo.example')
   await page.getByLabel(/adulto responsable/).check()
   await page.getByRole('button', { name: 'Enviar' }).click()
-  await expect(page.getByText('no se mandó ni se guardó nada')).toBeVisible()
+  await expect(page.getByText('no se mandó a nadie')).toBeVisible()
 })
 
 test('el directorio no enseña nada del scouting de este dispositivo', async ({ page }) => {
@@ -95,7 +95,7 @@ test('el directorio no enseña nada del scouting de este dispositivo', async ({ 
   await expect(page.getByRole('navigation', { name: 'Principal' })).toBeVisible()
 })
 
-const paginas = { buscador: '/directorio', perfil: '/directorio/90001', largo: '/directorio/90007', consejos: '/directorio/consejos', registro: '/directorio/registro', cambio: '/directorio/90001/cambio' }
+const paginas = { buscador: '/directorio', perfil: '/directorio/90001', largo: '/directorio/90007', consejos: '/directorio/consejos', registro: '/directorio/registro', cambio: '/directorio/90001/cambio', solicitudes: '/admin', solicitud: '/admin/s1', correccion: '/admin/s2', bloqueada: '/admin/s3', rechazada: '/admin/s6' }
 for (const [nombre, width, height, oscuro] of [['celular', 390, 844, false], ['chico', 320, 640, true], ['acostado', 844, 390, false], ['tableta', 800, 1280, false], ['computadora', 1440, 900, true]] as const) {
   test(`el directorio cabe en ${nombre}`, async ({ browser }, info) => {
     const page = await (await browser.newContext({ viewport: { width, height }, colorScheme: oscuro ? 'dark' : 'light', baseURL: 'http://localhost:4173' })).newPage()

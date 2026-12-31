@@ -1,8 +1,7 @@
 import { useEffect, useId, useRef, useState, type ReactNode, type SubmitEvent } from 'react'
 import { Link } from 'react-router'
 import type { z } from 'zod'
-import { enviarSolicitud } from './datos'
-import { erroresDe, type Solicitud } from './esquema'
+import { erroresDe } from './esquema'
 
 export function usarTitulo(titulo: string) {
   useEffect(() => {
@@ -42,9 +41,9 @@ export function Casilla({ children, valor, alCambiar, error }: { children: React
   )
 }
 
-/** Formulario que revisa, manda y dice qué sigue. */
-export function Formulario<E extends z.ZodType>({ esquema, valores, solicitud, boton, listo, children }: {
-  esquema: E; valores: z.input<E>; solicitud: (datos: z.output<E>) => Solicitud; boton: string; listo: ReactNode
+/** Formulario que revisa, manda y dice qué sigue. Sin `listo`, quien lo usa decide qué pasa después. */
+export function Formulario<E extends z.ZodType>({ esquema, valores, enviar: mandar, boton, listo, children }: {
+  esquema: E; valores: z.input<E>; enviar: (datos: z.output<E>) => Promise<void>; boton: string; listo?: ReactNode
   children: (errores: Record<string, string>) => ReactNode
 }) {
   const [errores, setErrores] = useState<Record<string, string>>({})
@@ -62,8 +61,8 @@ export function Formulario<E extends z.ZodType>({ esquema, valores, solicitud, b
     setErrores({})
     setEstado('enviando')
     try {
-      await enviarSolicitud(solicitud(r.data))
-      setEstado('listo')
+      await mandar(r.data)
+      setEstado(listo ? 'listo' : 'llenando')
     } catch {
       setEstado('fallo')
     }
@@ -72,7 +71,7 @@ export function Formulario<E extends z.ZodType>({ esquema, valores, solicitud, b
     return (
       <div className="max-w-prose">
         <h2 ref={final} tabIndex={-1} className="text-3xl outline-none">Así se vería al enviarlo</h2>
-        <p className="mt-3 text-lg font-semibold">Esto es una muestra: no se mandó ni se guardó nada.</p>
+        <p className="mt-3 text-lg font-semibold">Esto es una muestra: no se mandó a nadie y se borra al recargar la página.</p>
         <div className="mt-3 space-y-3 text-lg">{listo}</div>
         <Link to="/directorio" className="boton boton-principal mt-6">Ver el directorio</Link>
       </div>

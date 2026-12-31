@@ -28,7 +28,7 @@ export function App() {
   const { pathname } = useLocation()
   // undefined = todavía leyendo; null = dispositivo nuevo
   const ajustes = useLiveQuery(async () => (await bd.ajustes.get('este')) ?? null)
-  if (Directorio && /^\/directorio(\/|$)/.test(pathname)) return <Suspense><Directorio /></Suspense>
+  if (Directorio && /^\/(directorio|admin)(\/|$)/.test(pathname)) return <Suspense><Directorio /></Suspense>
   if (ajustes === undefined) return null
 
   return (

@@ -28,7 +28,7 @@ La primera prueba los cálculos y los datos. La segunda abre la app compilada en
 
 ## Ver el directorio (muestra)
 
-`npm run dev` y abre `/directorio`. Trae equipos inventados y los formularios no mandan nada. No va en la versión publicada: `npm run build` lo deja fuera.
+`npm run dev` y abre `/directorio`. Trae equipos inventados y los formularios no mandan nada. En `/admin` se aprueban o rechazan las solicitudes; todo vuelve a empezar al recargar. No va en la versión publicada: `npm run build` lo deja fuera.
 
 ## Actualizar los equipos y regionales
 

@@ -30,6 +30,8 @@ export interface EquipoPublico {
   acepta_mentoria: boolean
   contactos: { tipo: Canal; valor: string }[]
 }
+/** Con los contactos que no se publican. Solo lo ve un administrador. */
+export type EquipoGuardado = Omit<EquipoPublico, 'contactos'> & { contactos: { tipo: Canal; valor: string; publico: boolean }[] }
 export interface Consejo { id: string; numero: number; tema: Tema; titulo: string; texto: string }
 export interface Directorio { equipos: EquipoPublico[]; consejos: Consejo[] }
 
@@ -42,7 +44,7 @@ const correo = z.string().trim().min(1, 'Escribe el correo del equipo').refine((
 const acepta = (mensaje: string) => z.boolean().refine((v) => v, mensaje)
 const ADULTO = 'Esto lo debe enviar un adulto del equipo'
 
-export const esquemaRegistro = z.object({
+const datosEquipo = z.object({
   numero,
   nombre: abierto(200).pipe(z.string().min(1, 'Escribe el nombre del equipo')),
   pais: z.string().min(1, 'Elige el país'),
@@ -61,10 +63,9 @@ export const esquemaRegistro = z.object({
   }),
   publicos: z.array(z.enum(listaCanales)),
   logo: z.string().startsWith('data:image/png;base64,').max(300_000, 'Ese logo pesa demasiado').nullable(),
-  adulto: acepta(ADULTO),
-  autoriza: acepta('Falta autorizar la publicación'),
-}).transform(({ correo: c, redes, publicos, adulto: _, autoriza: _a, ...equipo }, ctx) => {
-  const contactos: { tipo: Canal; valor: string; publico: boolean }[] = []
+})
+function conContactos({ correo: c, redes, publicos, ...equipo }: z.output<typeof datosEquipo>, ctx: z.RefinementCtx): EquipoGuardado {
+  const contactos: EquipoGuardado['contactos'] = []
   for (const tipo of listaCanales) {
     const valor = tipo === 'correo' ? c : redes[tipo]
     if (valor) contactos.push({ tipo, valor, publico: !reservados.includes(tipo) || publicos.includes(tipo) })
@@ -73,7 +74,11 @@ export const esquemaRegistro = z.object({
     ctx.addIssue({ code: 'custom', path: ['correo'], message: 'Para que les escriban, muestra el correo o agrega una red' })
   }
   return { ...equipo, contactos }
-})
+}
+/** Lo que corrige un administrador. Los logos de la muestra son SVG. */
+export const esquemaEdicion = datosEquipo.extend({ logo: z.string().startsWith('data:image/').max(300_000, 'Ese logo pesa demasiado').nullable() }).transform(conContactos)
+export const esquemaRegistro = datosEquipo.extend({ adulto: acepta(ADULTO), autoriza: acepta('Falta autorizar la publicación') })
+  .transform(({ adulto: _, autoriza: _a, ...datos }, ctx) => conContactos(datos, ctx))
 export type Registro = z.output<typeof esquemaRegistro>
 
 export const esquemaCambio = z.object({
@@ -97,6 +102,13 @@ export type Solicitud =
   | { tipo: 'publicar'; datos: Registro }
   | { tipo: 'corregir' | 'baja'; datos: Omit<z.output<typeof esquemaCambio>, 'tipo'> }
   | { tipo: 'consejo'; datos: z.output<typeof esquemaConsejo> }
+
+export type SolicitudGuardada = Solicitud & {
+  id: string
+  creado_at: string
+  estado: 'pendiente' | 'aprobada' | 'rechazada'
+  motivo: string | null
+}
 
 /** El primer error de cada campo. */
 export const erroresDe = (e: z.ZodError): Record<string, string> =>

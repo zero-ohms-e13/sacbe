@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useParams } from 'react-router'
 import { Opciones } from '../componentes/Opciones'
+import { enviarSolicitud } from './datos'
 import { esquemaCambio } from './esquema'
 import { Campo, Casilla, Formulario, usarTitulo } from './piezas'
 
@@ -17,7 +18,7 @@ export function Cambio() {
       <div className="mt-6">
         {/* El tipo sin elegir también se revisa: por eso puede ir vacío. */}
         <Formulario esquema={esquemaCambio} valores={{ numero, tipo: tipo as 'corregir', mensaje, correo, adulto }} boton="Enviar"
-          solicitud={({ tipo: t, ...datos }) => ({ tipo: t, datos })}
+          enviar={({ tipo: t, ...datos }) => enviarSolicitud({ tipo: t, datos })}
           listo={<p>Antes de cambiar algo, escribimos al correo registrado del equipo para confirmar que fueron ustedes.</p>}>
           {(errores) => (
             <>

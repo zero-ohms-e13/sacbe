@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { Link, Navigate, NavLink, Outlet, Route, Routes, useLocation, useNavigationType } from 'react-router'
+import { Solicitud, Solicitudes } from './Admin'
 import { Buscador } from './Buscador'
 import { Cambio } from './Cambio'
 import { Consejos } from './Consejos'
@@ -13,7 +14,9 @@ const secciones = [
   { a: '/directorio/registro', nombre: 'Registrar equipo' },
 ]
 
-function Marco() {
+const deAdmin = [{ a: '/admin', nombre: 'Solicitudes' }, { a: '/directorio', nombre: 'Ver directorio' }]
+
+function Marco({ admin = false }: { admin?: boolean }) {
   const { pathname } = useLocation()
   const tipo = useNavigationType()
   // Al abrir otra página se empieza arriba; al regresar, el navegador recuerda dónde ibas.
@@ -23,10 +26,10 @@ function Marco() {
       <header className="bg-vino text-crema">
         <p className="bg-crema px-4 py-1.5 text-center text-base font-semibold text-vino">Muestra con equipos inventados</p>
         <div className="contenido flex flex-wrap items-center justify-between gap-x-6 pt-3">
-          <Link to="/directorio" className="flex min-h-11 items-center font-titulo text-2xl font-semibold">Sacbé</Link>
-          <nav aria-label="Directorio" className="-mx-2 max-w-[calc(100%+1rem)]">
+          <Link to={admin ? '/admin' : '/directorio'} className="flex min-h-11 items-center font-titulo text-2xl font-semibold">{admin ? 'Sacbé · Administrar' : 'Sacbé'}</Link>
+          <nav aria-label={admin ? 'Administrar' : 'Directorio'} className="-mx-2 max-w-[calc(100%+1rem)]">
             <ul className="flex">
-              {secciones.map((s) => (
+              {(admin ? deAdmin : secciones).map((s) => (
                 <li key={s.a}>
                   <NavLink to={s.a} end={s.a === '/directorio'}
                     className="flex min-h-14 items-center border-b-4 border-transparent px-2 text-base whitespace-nowrap aria-[current=page]:border-crema aria-[current=page]:font-semibold sm:px-3 sm:text-lg">{s.nombre}</NavLink>
@@ -40,7 +43,10 @@ function Marco() {
       <footer className="border-t-2 border-borde">
         <div className="contenido flex flex-wrap items-center justify-between gap-x-8 gap-y-3 py-6 text-base text-suave">
           <p className="max-w-prose">Solo aparecen equipos que autorizaron publicarse. Hecho por Zero-Ohms Robotics, FTC 39538.</p>
-          <Link to="/" className="inline-flex min-h-11 items-center font-semibold text-texto underline">Ir a la app de scouting</Link>
+          <div className="flex flex-wrap gap-x-6">
+            <Link to="/" className="inline-flex min-h-11 items-center font-semibold text-texto underline">Ir a la app de scouting</Link>
+            {!admin && <Link to="/admin" className="inline-flex min-h-11 items-center font-semibold text-texto underline">Administrar</Link>}
+          </div>
           <p lang="en" className="w-full max-w-prose">
             FIRST® and FIRST® Tech Challenge are registered trademarks of FIRST® (www.firstinspires.org) which is not
             overseeing, involved with, or responsible for this activity, product, or service.
@@ -63,6 +69,11 @@ export default function Directorio() {
         <Route path=":numero" element={<Perfil />} />
         <Route path=":numero/cambio" element={<Cambio />} />
         <Route path="*" element={<Navigate to="/directorio" replace />} />
+      </Route>
+      {/* En la muestra cualquiera entra. Con la base en la nube pedirá una cuenta de administrador. */}
+      <Route path="admin" element={<Marco admin />}>
+        <Route index element={<Solicitudes />} />
+        <Route path=":id" element={<Solicitud />} />
       </Route>
     </Routes>
   )
