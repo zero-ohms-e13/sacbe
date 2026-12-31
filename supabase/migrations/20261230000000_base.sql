@@ -69,7 +69,9 @@ create table public.solicitudes (     -- entra por una Edge Function, nunca dire
   tipo text not null check (tipo in ('publicar','corregir','baja','consejo','scouting')),
   datos jsonb not null check (octet_length(datos::text) <= 400000),
   estado text not null default 'pendiente' check (estado in ('pendiente','aprobada','rechazada')),
-  creado_at timestamptz not null default now()
+  motivo text check (length(motivo) <= 1000),   -- por qué se rechazó
+  creado_at timestamptz not null default now(),
+  check (estado <> 'rechazada' or motivo is not null)
 );
 
 -- El robot propio, solo si el equipo decide compartirlo. Es una copia aparte: trae únicamente lo que eligió.

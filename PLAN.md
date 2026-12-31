@@ -258,14 +258,15 @@ Se trabaja en la rama `fase-2`. La app publicada no cambia hasta después del re
 
 | Parte | Estado |
 |---|---|
-| 1. Base de datos y permisos | **Lista y probada en local** (`supabase/migrations/`). No se ha creado nada en la nube |
+| 1. Base de datos y permisos | **Aplicada en el proyecto `sacbe` de la cuenta del equipo** el 30 de diciembre de 2026, y probada ahí: 438 pruebas, 0 fallas. Está vacía y la app todavía no se conecta |
 | 2. Directorio público | **Pantallas listas con equipos inventados** (`src/directorio/`): buscador, perfil, consejos, registro, correcciones y bajas. Faltan la conexión a la base, el captcha y la pantalla del administrador |
 | 3. Cuentas y sincronización | Pendiente |
 | 4. Compartir el robot propio (D14) | Tabla lista; faltan las pantallas |
 
 Lo que hay que cuidar en las siguientes partes:
 
-- **Cuenta de Supabase del equipo.** La conectada hoy es la personal del coach. Antes de aplicar la migración se enseña el nombre del proyecto y se espera su OK.
+- **Cuenta de Supabase del equipo:** organización `zeroohmsrobotics`, proyecto `sacbe`. La conexión directa de Claude sigue siendo la personal del coach, así que ahí no se aplica nada.
+- **El registro de cuentas está abierto** en Supabase (así viene). Una cuenta suelta no ve nada, pero conviene cerrarlo: las cuentas las crea el coach.
 - **Usuarios** con número de equipo (`39538-scout1`). El coach crea las cuentas de su equipo con una Edge Function; un administrador aprueba a cada equipo.
 - **Horas:** Postgres regresa `+00:00` y la app usa `Z`. Al bajar datos hay que convertirlas, porque la fusión las compara como texto.
 - **Borrar es solo del coach en la nube.** En la app un scout puede quitar una foto o un puntaje suyo; falta decidir qué pasa con eso al sincronizar.

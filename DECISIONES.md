@@ -115,3 +115,10 @@ La migración parte de `contexto/esquema.sql`, que se conserva como referencia. 
 - **No se aceptan teléfonos en textos libres.** Un texto con 10 cifras seguidas se rechaza.
 - **Los cambios y las bajas se confirman al correo registrado**, porque cualquiera puede abrir ese formulario.
 - **El logo va dentro de la solicitud**, achicado a 320 puntos. Llega al bucket público solo cuando se aprueba.
+
+## 30 de diciembre de 2026: Fase 2, base aplicada en Supabase
+
+- **Se aplicó desde el editor SQL del panel**, en el proyecto `sacbe` de la cuenta del equipo. Es Postgres 17.
+- **`20261230000000_base.sql` ya no se edita.** Cualquier cambio va en una migración nueva. Como no se aplicó con la herramienta de Supabase, su historial de migraciones está vacío: si después se usa, primero hay que marcar esta como aplicada.
+- **`supabase/pruebas/permisos.sql` repite las pruebas en el proyecto real.** Se pega en el editor SQL, usa datos inventados y siempre termina en error a propósito, para que se deshaga todo. El resultado bueno dice "0 fallas". Hay que correrla después de cada cambio a la base.
+- **Una solicitud rechazada siempre lleva motivo.** Lo exige la base.

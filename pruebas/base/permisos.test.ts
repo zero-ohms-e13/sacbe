@@ -1,4 +1,5 @@
 import type { PGlite } from '@electric-sql/pglite'
+import { readFileSync } from 'node:fs'
 import { beforeAll, describe, expect, test } from 'vitest'
 import { como, crearBase, id, SIN_PERMISO, type Fila } from './comun'
 
@@ -234,3 +235,13 @@ test('borrar un evento conserva los puntajes y las fotos', async () => {
     await tx.rollback()
   })
 })
+
+test('la hoja que se corre en Supabase da lo mismo y no deja nada', async () => {
+  const base = await crearBase()
+  const hoja = readFileSync('supabase/pruebas/permisos.sql', 'utf8')
+  await expect(base.exec(hoja)).rejects.toThrow(/^SACBE: \d{3} pruebas, 0 fallas/)
+  expect((await base.query('select (select count(*) from espacios) + (select count(*) from auth.users) + (select count(*) from storage.objects) as n')).rows).toEqual([{ n: 0 }])
+  // Y sí se da cuenta cuando algo está mal.
+  await base.exec('create policy hueco on fichas for select to authenticated using (true); grant insert on admins to authenticated; create policy hueco on admins for insert to authenticated with check (true)')
+  await expect(base.exec(hoja)).rejects.toThrow(/coach A ve fichas: 2 ajenas de 3.*scout A: insert into public.admins/)
+}, 60_000)
