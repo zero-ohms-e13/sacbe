@@ -266,7 +266,7 @@ Se trabaja en la rama `fase-2`. La app publicada no cambia hasta después del re
 Lo que hay que cuidar en las siguientes partes:
 
 - **Cuenta de Supabase del equipo:** organización `zeroohmsrobotics`, proyecto `sacbe`. La conexión directa de Claude sigue siendo la personal del coach, así que ahí no se aplica nada.
-- **El registro de cuentas está abierto** en Supabase (así viene). Una cuenta suelta no ve nada, pero conviene cerrarlo: las cuentas las crea el coach.
+- **El registro abierto de cuentas está apagado** en Supabase desde el 30 de diciembre de 2026. Las cuentas las crea el coach.
 - **Usuarios** con número de equipo (`39538-scout1`). El coach crea las cuentas de su equipo con una Edge Function; un administrador aprueba a cada equipo.
 - **Horas:** Postgres regresa `+00:00` y la app usa `Z`. Al bajar datos hay que convertirlas, porque la fusión las compara como texto.
 - **Borrar es solo del coach en la nube.** En la app un scout puede quitar una foto o un puntaje suyo; falta decidir qué pasa con eso al sincronizar.
