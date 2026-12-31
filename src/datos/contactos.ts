@@ -18,6 +18,10 @@ const sitios: Partial<Record<Contacto['tipo'], string>> = {
 export function enlaceDe({ tipo, valor }: Pick<Contacto, 'tipo' | 'valor'>): string | null {
   if (tipo === 'correo') return /^[^\s@?&]+@[^\s@?&]+\.[^\s@?&]+$/.test(valor) ? `mailto:${valor}` : null
   if (/^https?:\/\/\S+$/i.test(valor)) return valor
+  if (tipo === 'whatsapp') {
+    const cifras = valor.replace(/[\s().+-]/g, '')
+    return /^\d{10,15}$/.test(cifras) ? `https://wa.me/${cifras}` : null
+  }
   const sitio = sitios[tipo]
   if (sitio && /^@?[\w.-]+$/.test(valor)) return sitio + valor.replace(/^@/, '')
   if ((tipo === 'web' || sitio) && /^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(valor)) return `https://${valor}`

@@ -1,5 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { Navigate, Route, Routes } from 'react-router'
+import { lazy, Suspense } from 'react'
+import { Navigate, Route, Routes, useLocation } from 'react-router'
 import { AvisoVersion } from './componentes/AvisoVersion'
 import { ProveedorGlobo } from './componentes/Globo'
 import { Marco } from './componentes/Marco'
@@ -20,9 +21,14 @@ import { PasarDatos } from './pantallas/PasarDatos'
 import { PerfilEquipo } from './pantallas/PerfilEquipo'
 import { Tablero } from './pantallas/Tablero'
 
+/** El directorio público todavía es una muestra: no se incluye al compilar para publicar. */
+const Directorio = import.meta.env.MODE === 'production' ? null : lazy(() => import('./directorio/Directorio'))
+
 export function App() {
+  const { pathname } = useLocation()
   // undefined = todavía leyendo; null = dispositivo nuevo
   const ajustes = useLiveQuery(async () => (await bd.ajustes.get('este')) ?? null)
+  if (Directorio && /^\/directorio(\/|$)/.test(pathname)) return <Suspense><Directorio /></Suspense>
   if (ajustes === undefined) return null
 
   return (

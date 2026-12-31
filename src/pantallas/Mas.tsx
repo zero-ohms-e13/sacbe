@@ -33,6 +33,14 @@ export function Mas({ ajustes }: { ajustes: Ajustes }) {
       </p>
       <Link to="/datos" className="boton boton-principal mt-4">Pasar datos</Link>
 
+      {import.meta.env.MODE !== 'production' && (
+        <>
+          <h2 className="mt-9 text-2xl">Directorio de equipos</h2>
+          <p className="mt-2 max-w-prose text-lg">Equipos que aceptaron publicarse, sus redes y sus consejos. No muestra nada de tu scouting.</p>
+          <Link to="/directorio" className="boton mt-4 bg-superficie">Ver el directorio</Link>
+        </>
+      )}
+
       <h2 className="mt-9 text-2xl">Por si se acaba la pila</h2>
       <p className="mt-2 max-w-prose text-lg">Una hoja con la ficha rápida y, por atrás, espacio para 6 partidos. Imprime varias antes del evento.</p>
       <Link to="/imprimir/ficha" className="boton mt-4 bg-superficie">Imprimir ficha en blanco</Link>

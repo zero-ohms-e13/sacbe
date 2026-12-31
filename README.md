@@ -26,6 +26,10 @@ npm run test:e2e
 
 La primera prueba los cálculos y los datos. La segunda abre la app compilada en un navegador, también sin conexión. Antes de la primera vez: `npx playwright install chromium`.
 
+## Ver el directorio (muestra)
+
+`npm run dev` y abre `/directorio`. Trae equipos inventados y los formularios no mandan nada. No va en la versión publicada: `npm run build` lo deja fuera.
+
 ## Actualizar los equipos y regionales
 
 ```

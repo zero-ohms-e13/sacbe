@@ -105,3 +105,13 @@ La migración parte de `contexto/esquema.sql`, que se conserva como referencia. 
 - **Todos los permisos se dan a mano**, porque Supabase puede abrir las tablas nuevas por su cuenta.
 - **Se quitaron la vista `maximos` y las columnas calculadas de `fichas`:** la app ya hace esos cálculos y nada las usaba.
 - **Las pruebas corren en Postgres dentro de Node** (`@electric-sql/pglite`), sin Docker ni internet. Es Postgres 19 y Supabase usa 17; `auth` y `storage` son imitaciones mínimas. Hay que repetirlas en el proyecto real.
+
+## 30 de diciembre de 2026: Fase 2, pantallas del directorio
+
+- **Vive en `/directorio`**, no en `/equipos`, que ya es la lista privada del scouting.
+- **No se incluye al compilar para publicar** hasta conectar la base. Las pruebas compilan con `--mode muestra`.
+- **No lee nada del dispositivo.** Solo usa el catálogo público de FTC para llenar el formulario.
+- **El correo y el WhatsApp no se publican si no lo piden.** El correo es obligatorio para confirmar que el registro es real.
+- **No se aceptan teléfonos en textos libres.** Un texto con 10 cifras seguidas se rechaza.
+- **Los cambios y las bajas se confirman al correo registrado**, porque cualquiera puede abrir ese formulario.
+- **El logo va dentro de la solicitud**, achicado a 320 puntos. Llega al bucket público solo cuando se aprueba.

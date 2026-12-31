@@ -67,7 +67,7 @@ create index on public.consejos (directorio_id);
 create table public.solicitudes (     -- entra por una Edge Function, nunca directo desde el navegador
   id uuid primary key default gen_random_uuid(),
   tipo text not null check (tipo in ('publicar','corregir','baja','consejo','scouting')),
-  datos jsonb not null check (octet_length(datos::text) <= 20000),
+  datos jsonb not null check (octet_length(datos::text) <= 400000),
   estado text not null default 'pendiente' check (estado in ('pendiente','aprobada','rechazada')),
   creado_at timestamptz not null default now()
 );

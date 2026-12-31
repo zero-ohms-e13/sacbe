@@ -43,7 +43,7 @@ function leer<T>(id: string, esquema: z.ZodType<T>): Promise<T> {
 export const leerCatalogo = (pais: string) => leer(pais, esquemaCatalogo)
 export const leerPaises = () => leer('paises', esquemaPaises)
 
-const simple = (t: string) => t.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
+export const simple = (t: string) => t.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
 export const mismaCiudad = (a?: string | null, b?: string | null) => !!a && !!b && simple(a) === simple(b)
 
 /** Busca por número (desde el inicio) o por nombre, escuela o ciudad, sin importar acentos. */

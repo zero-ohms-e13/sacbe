@@ -259,7 +259,7 @@ Se trabaja en la rama `fase-2`. La app publicada no cambia hasta después del re
 | Parte | Estado |
 |---|---|
 | 1. Base de datos y permisos | **Lista y probada en local** (`supabase/migrations/`). No se ha creado nada en la nube |
-| 2. Directorio público: buscador, perfil, consejos, formulario y aprobación | Pendiente |
+| 2. Directorio público | **Pantallas listas con equipos inventados** (`src/directorio/`): buscador, perfil, consejos, registro, correcciones y bajas. Faltan la conexión a la base, el captcha y la pantalla del administrador |
 | 3. Cuentas y sincronización | Pendiente |
 | 4. Compartir el robot propio (D14) | Tabla lista; faltan las pantallas |
 
