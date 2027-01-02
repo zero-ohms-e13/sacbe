@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { empezar } from './comun'
+import { entrarAScouting } from './comun'
 
 test('un visitante busca, abre un perfil y al regresar conserva sus filtros', async ({ page }) => {
   await page.goto('/directorio')
@@ -80,7 +80,10 @@ test('consejos por tema, compartir uno y pedir la baja', async ({ page }) => {
 })
 
 test('el directorio no enseña nada del scouting de este dispositivo', async ({ page }) => {
-  await empezar(page)
+  await entrarAScouting(page)
+  await page.getByRole('radio', { name: 'Sí', exact: true }).click()
+  await page.getByRole('button', { name: 'Empezar' }).click()
+  await expect(page.getByRole('navigation', { name: 'Principal' })).toBeVisible()
   await page.goto('/equipos/agregar')
   await page.getByLabel('Número, nombre o ciudad').fill('90777')
   await page.getByLabel('Nombre del equipo').fill('Observado en secreto')
@@ -98,7 +101,7 @@ test('el directorio no enseña nada del scouting de este dispositivo', async ({ 
 const paginas = { buscador: '/directorio', perfil: '/directorio/90001', largo: '/directorio/90007', consejos: '/directorio/consejos', registro: '/directorio/registro', cambio: '/directorio/90001/cambio', solicitudes: '/admin', solicitud: '/admin/s1', correccion: '/admin/s2', bloqueada: '/admin/s3', rechazada: '/admin/s6' }
 for (const [nombre, width, height, oscuro] of [['celular', 390, 844, false], ['chico', 320, 640, true], ['acostado', 844, 390, false], ['tableta', 800, 1280, false], ['computadora', 1440, 900, true]] as const) {
   test(`el directorio cabe en ${nombre}`, async ({ browser }, info) => {
-    const page = await (await browser.newContext({ viewport: { width, height }, colorScheme: oscuro ? 'dark' : 'light', baseURL: 'http://localhost:4173' })).newPage()
+    const page = await (await browser.newContext({ viewport: { width, height }, colorScheme: oscuro ? 'dark' : 'light', baseURL: 'http://localhost:4174' })).newPage()
     for (const [p, ruta] of Object.entries(paginas)) {
       await page.goto(ruta)
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible()

@@ -5,7 +5,7 @@ import { Logo, Placa } from '../componentes/Placa'
 import { usarCatalogo, usarPaises } from '../componentes/usarCatalogo'
 import { CamposContacto, CamposEquipo } from './campos'
 import { TarjetaConsejo } from './Consejos'
-import { aprobar, leerLogo, lugarDe, reabrir, rechazar, usarLectura, usarPanel, type Panel } from './datos'
+import { aprobar, ErrorClaro, leerLogo, lugarDe, reabrir, rechazar, usarLectura, usarPanel, type Panel } from './datos'
 import { canales, esquemaEdicion, reservados, type Canal, type EquipoGuardado, type SolicitudGuardada } from './esquema'
 import { Campo, Casilla, Formulario, usarTitulo } from './piezas'
 import { correoParaConfirmar, revisar, titulos, type Aviso } from './revision'
@@ -14,7 +14,7 @@ const fecha = (t: string) => new Date(t).toLocaleString('es-MX', { dateStyle: 'm
 const estados = { pendiente: 'Pendientes', aprobada: 'Aprobadas', rechazada: 'Rechazadas' } as const
 type Estado = keyof typeof estados
 const nombreDe = (s: SolicitudGuardada, equipos: EquipoGuardado[]) =>
-  s.tipo === 'publicar' ? s.datos.nombre : equipos.find((e) => e.numero === s.datos.numero)?.nombre ?? ''
+  s.tipo === 'publicar' || s.tipo === 'scouting' ? s.datos.nombre : equipos.find((e) => e.numero === s.datos.numero)?.nombre ?? ''
 const SinPanel = () => <p role="alert" className="contenido pt-8 text-lg">No se pudieron abrir las solicitudes. Revisa tu internet y vuelve a intentar.</p>
 
 export function Solicitudes() {
@@ -90,7 +90,7 @@ function Revision({ s, panel }: { s: SolicitudGuardada; panel: Panel }) {
   const ir = useNavigate()
   const paises = usarPaises()
   const actual = panel.equipos.find((e) => e.numero === s.datos.numero)
-  const pais = s.tipo === 'publicar' ? s.datos.pais : actual?.pais
+  const pais = s.tipo === 'publicar' || s.tipo === 'scouting' ? s.datos.pais : actual?.pais
   const idPais = pais === 'México' ? 'mexico' : paises?.paises.find((p) => p.nombre === pais)?.id
   const catalogo = usarCatalogo(idPais ?? 'mexico')
   const deCatalogo = idPais && catalogo ? catalogo.equipos.find((e) => e.numero === s.datos.numero) ?? null : undefined
@@ -114,9 +114,9 @@ function Revision({ s, panel }: { s: SolicitudGuardada; panel: Panel }) {
     let aviso: string | void
     try {
       aviso = await accion()
-    } catch {
+    } catch (x) {
       setOcupado(false)
-      return setFalla('No se pudo guardar. Quizá alguien más ya la resolvió. Vuelve a abrir las solicitudes.')
+      return setFalla(x instanceof ErrorClaro ? x.message : 'No se pudo guardar. Quizá alguien más ya la resolvió. Vuelve a abrir las solicitudes.')
     }
     await ir('/admin', { state: { hecho: [hecho, aviso].filter(Boolean).join(' ') } })
   }
@@ -124,13 +124,13 @@ function Revision({ s, panel }: { s: SolicitudGuardada; panel: Panel }) {
     if (!confirmado) return setError('Primero confirma con el equipo')
     const n = s.datos.numero
     await resolver(() => aprobar(s.id, equipo), {
-      publicar: `El ${n} ya está en el directorio.`, corregir: `Se corrigieron los datos del ${n}.`, baja: `El ${n} ya no está en el directorio.`, consejo: `Se publicó el consejo del ${n}.`,
+      publicar: `El ${n} ya está en el directorio.`, corregir: `Se corrigieron los datos del ${n}.`, baja: `El ${n} ya no está en el directorio.`, consejo: `Se publicó el consejo del ${n}.`, scouting: `El ${n} ya puede entrar a Scouting.`,
     }[s.tipo])
   }
   const confirmar = (
     <div ref={zona} className="max-w-prose">
       <h2 className="text-2xl">Confirma con el equipo</h2>
-      <p className="mt-2 text-lg">Cualquiera puede llenar el formulario. Escribe al correo {s.tipo === 'publicar' ? 'del equipo' : 'registrado'} y espera su respuesta.</p>
+      <p className="mt-2 text-lg">Cualquiera puede llenar el formulario. Escribe al correo {actual && s.tipo !== 'publicar' ? 'registrado' : 'del equipo'} y espera su respuesta.</p>
       {correo && (
         <a className="boton mt-3 bg-superficie py-2 wrap-anywhere" href={`mailto:${correo}?subject=${encodeURIComponent(`Sacbé: ${titulos[s.tipo].toLowerCase()} (${s.datos.numero})`)}`}><span className="min-w-0">Escribir a {correo}</span></a>
       )}
@@ -145,7 +145,7 @@ function Revision({ s, panel }: { s: SolicitudGuardada; panel: Panel }) {
         <Placa numero={s.datos.numero} grande />
         <h1 className="text-4xl">{titulos[s.tipo]}</h1>
       </div>
-      <p className="mt-2 text-lg text-suave">{[s.tipo !== 'publicar' && actual?.nombre, `Llegó el ${fecha(s.creado_at)}`].filter(Boolean).join(' · ')}</p>
+      <p className="mt-2 text-lg text-suave">{[s.tipo !== 'publicar' && s.tipo !== 'scouting' && actual?.nombre, `Llegó el ${fecha(s.creado_at)}`].filter(Boolean).join(' · ')}</p>
 
       {s.estado === 'pendiente' && avisos.length > 0 && (
         <section className="mt-6"><h2 className="text-2xl">Lo que revisó la app</h2><Avisos lista={avisos} /></section>
@@ -155,7 +155,7 @@ function Revision({ s, panel }: { s: SolicitudGuardada; panel: Panel }) {
       )}
 
       <section className="mt-8">
-        <h2 className="text-2xl">{s.tipo === 'publicar' || s.tipo === 'consejo' ? 'Lo que mandaron' : 'Lo que piden'}</h2>
+        <h2 className="text-2xl">{s.tipo === 'corregir' || s.tipo === 'baja' ? 'Lo que piden' : 'Lo que mandaron'}</h2>
         <div className="bisel mt-3 max-w-2xl border-2 border-borde bg-superficie p-4 sm:p-6"><Contenido s={s} /></div>
       </section>
 
@@ -166,7 +166,7 @@ function Revision({ s, panel }: { s: SolicitudGuardada; panel: Panel }) {
             ? <div className="mt-10"><Correccion equipo={actual} idPais={idPais ?? ''} alGuardar={aceptar} /></div>
             : (
               <button className="boton boton-principal mt-4 min-h-16 w-full max-w-2xl text-xl" onClick={() => void aceptar()}>
-                {s.tipo === 'baja' ? 'Quitar del directorio' : 'Aprobar y publicar'}
+                {{ baja: 'Quitar del directorio', scouting: 'Aprobar cuenta' }[s.tipo as string] ?? 'Aprobar y publicar'}
               </button>
             ))}
           <p role="alert" className="mt-3 text-lg font-semibold text-error empty:hidden">{falla}</p>
@@ -186,6 +186,16 @@ const Dato = ({ titulo, children }: { titulo: string; children: ReactNode }) => 
 
 function Contenido({ s }: { s: SolicitudGuardada }) {
   if (s.tipo === 'consejo') return <TarjetaConsejo consejo={{ id: s.id, ...s.datos }} />
+  if (s.tipo === 'scouting') {
+    return (
+      <>
+        <p className="text-lg">Un adulto del equipo pide entrar a Scouting. Al aprobar, queda como coach y solo ve lo de su equipo.</p>
+        <dl className="mt-4 grid gap-4 sm:grid-cols-2">
+          <Dato titulo="Equipo">{s.datos.nombre}</Dato><Dato titulo="País">{s.datos.pais}</Dato><Dato titulo="Correo con el que entra">{s.datos.correo}</Dato>
+        </dl>
+      </>
+    )
+  }
   if (s.tipo !== 'publicar') {
     return <p className="text-lg whitespace-pre-line">{s.datos.mensaje || 'Piden quitar al equipo. No dejaron mensaje.'}</p>
   }

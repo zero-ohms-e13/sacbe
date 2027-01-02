@@ -120,6 +120,15 @@ var esquemaConsejo = z.object({
 	correo,
 	adulto: acepta(ADULTO)
 });
+/** La cuenta con la que un equipo entra a Scouting. */
+var esquemaCuenta = z.object({
+	numero,
+	nombre: abierto(200).pipe(z.string().min(1, "Escribe el nombre del equipo")),
+	pais: z.string().min(1, "Elige el país").max(80),
+	correo,
+	clave: z.string().min(8, "Usa 8 letras o números, o más").max(72, "Usa 72 letras o menos"),
+	adulto: acepta(ADULTO)
+});
 /** Revisa un formulario y lo vuelve solicitud. Falla con ZodError. Lo usan la función del servidor y la muestra. */
 function aSolicitud(formulario, valores) {
 	if (formulario === "registro") return {
@@ -130,6 +139,13 @@ function aSolicitud(formulario, valores) {
 		tipo: "consejo",
 		datos: esquemaConsejo.parse(valores)
 	};
+	if (formulario === "cuenta") {
+		const { clave: _, ...datos } = esquemaCuenta.parse(valores);
+		return {
+			tipo: "scouting",
+			datos
+		};
+	}
 	const { tipo, ...datos } = esquemaCambio.parse(valores);
 	return {
 		tipo,
@@ -171,7 +187,7 @@ async function leer(req) {
 	}
 	return new Blob(partes).text();
 }
-async function recibir(req, secreto, guardar) {
+async function recibir(req, secreto, guardar, cuentas) {
 	if (req.method === "OPTIONS") return new Response(null, {
 		status: 204,
 		headers: CABECERAS
@@ -186,15 +202,32 @@ async function recibir(req, secreto, guardar) {
 			logo: null,
 			...datos
 		};
-		return await guardar({
+		const usuario = tipo === "scouting" ? crypto.randomUUID() : void 0;
+		if (await guardar({
 			p_tipo: tipo,
 			p_datos: {
 				...resto,
+				...usuario && { usuario },
 				...tipo === "publicar" && { logo: null }
 			},
 			p_logo: logo,
 			p_huella: await huellaDe(req, secreto)
-		}) === "ok" ? responder(201, { ok: true }) : responder(429, { error: "espera" });
+		}) !== "ok") return responder(429, { error: "espera" });
+		if (usuario) {
+			const { correo, clave } = esquemaCuenta.parse(cuerpo?.valores);
+			if (await cuentas.crear({
+				id: usuario,
+				email: correo,
+				password: clave
+			}).catch(async (e) => {
+				await cuentas.olvidar(usuario);
+				throw e;
+			}) !== "ok") {
+				await cuentas.olvidar(usuario);
+				return responder(409, { error: "repetida" });
+			}
+		}
+		return responder(201, { ok: true });
 	} catch (e) {
 		if (e instanceof ZodError) return responder(422, {
 			error: "datos",
@@ -208,15 +241,33 @@ async function recibir(req, secreto, guardar) {
 // \0entrada
 var url = Deno.env.get("SUPABASE_URL");
 var secreta = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS")).default;
+var mandar = (ruta, cuerpo) => fetch(url + ruta, {
+	method: "POST",
+	headers: {
+		apikey: secreta,
+		"content-type": "application/json"
+	},
+	body: JSON.stringify(cuerpo)
+});
 Deno.serve((req) => recibir(req, secreta, async (s) => {
-	const r = await fetch(url + "/rest/v1/rpc/recibir_solicitud", {
-		method: "POST",
-		headers: {
-			apikey: secreta,
-			"content-type": "application/json"
-		},
-		body: JSON.stringify(s)
-	});
+	const r = await mandar("/rest/v1/rpc/recibir_solicitud", s);
 	if (!r.ok) throw new Error("La base respondió " + r.status);
 	return r.json();
+}, {
+	crear: async (c) => {
+		const r = await mandar("/auth/v1/admin/users", {
+			...c,
+			email_confirm: true
+		});
+		if (r.ok) return "ok";
+		if ((await r.json().catch(() => null))?.error_code === "email_exists") return "repetida";
+		throw new Error("Las cuentas respondieron " + r.status);
+	},
+	olvidar: async (usuario) => {
+		const r = await fetch(url + "/rest/v1/solicitudes?tipo=eq.scouting&datos->>usuario=eq." + usuario, {
+			method: "DELETE",
+			headers: { apikey: secreta }
+		});
+		if (!r.ok) throw new Error("La base respondió " + r.status);
+	}
 }));

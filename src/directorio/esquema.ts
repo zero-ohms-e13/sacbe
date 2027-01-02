@@ -98,7 +98,19 @@ export const esquemaConsejo = z.object({
   adulto: acepta(ADULTO),
 })
 
+/** La cuenta con la que un equipo entra a Scouting. */
+export const esquemaCuenta = z.object({
+  numero,
+  nombre: abierto(200).pipe(z.string().min(1, 'Escribe el nombre del equipo')),
+  pais: z.string().min(1, 'Elige el país').max(80),
+  correo,
+  clave: z.string().min(8, 'Usa 8 letras o números, o más').max(72, 'Usa 72 letras o menos'),
+  adulto: acepta(ADULTO),
+})
+
 export type Solicitud =
+  // `usuario` lo pone el servidor. La contraseña nunca llega a la solicitud.
+  | { tipo: 'scouting'; datos: Omit<z.output<typeof esquemaCuenta>, 'clave'> & { usuario?: string } }
   | { tipo: 'publicar'; datos: Registro }
   | { tipo: 'corregir' | 'baja'; datos: Omit<z.output<typeof esquemaCambio>, 'tipo'> }
   | { tipo: 'consejo'; datos: z.output<typeof esquemaConsejo> }
@@ -108,11 +120,16 @@ export interface Formularios {
   registro: z.input<typeof esquemaRegistro>
   cambio: z.input<typeof esquemaCambio>
   consejo: z.input<typeof esquemaConsejo>
+  cuenta: z.input<typeof esquemaCuenta>
 }
 /** Revisa un formulario y lo vuelve solicitud. Falla con ZodError. Lo usan la función del servidor y la muestra. */
 export function aSolicitud(formulario: unknown, valores: unknown): Solicitud {
   if (formulario === 'registro') return { tipo: 'publicar', datos: esquemaRegistro.parse(valores) }
   if (formulario === 'consejo') return { tipo: 'consejo', datos: esquemaConsejo.parse(valores) }
+  if (formulario === 'cuenta') {
+    const { clave: _, ...datos } = esquemaCuenta.parse(valores)
+    return { tipo: 'scouting', datos }
+  }
   const { tipo, ...datos } = esquemaCambio.parse(valores)
   return { tipo, datos }
 }

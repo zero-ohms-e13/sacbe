@@ -5,9 +5,15 @@ import { simple } from '../datos/catalogo'
 import type { Directorio, EquipoGuardado, EquipoPublico, Formularios, SolicitudGuardada } from './esquema'
 
 export interface Panel { equipos: EquipoGuardado[]; solicitudes: SolicitudGuardada[] }
+/** Cómo va la cuenta con la que se entra a Scouting. */
+export type Cuenta = { estado: 'lista'; numero: number; nombre: string; rol: 'coach' | 'scout' } | { estado: 'pendiente' | 'rechazada' | 'pausa' | 'sin_equipo' }
 interface Fuente {
   leerDirectorio: () => Promise<Directorio>
   enviar: <F extends keyof Formularios>(formulario: F, valores: Formularios[F]) => Promise<void>
+  /** null si nadie ha entrado en este dispositivo. */
+  miCuenta: () => Promise<Cuenta | null>
+  entrarCuenta: (correo: string, clave: string) => Promise<'ok' | 'mal'>
+  salirCuenta: () => Promise<void>
   // Solo administradores. La base revisa los permisos; la pantalla solo los muestra.
   esAdmin: () => Promise<boolean>
   entrar: (correo: string, clave: string) => Promise<'ok' | 'mal' | 'no_admin'>
@@ -25,6 +31,9 @@ const fuente = (): Promise<Fuente> => (conNube ? import('./nube') : import('./mu
 const leerDirectorio = async () => (await fuente()).leerDirectorio()
 const leerPanel = async () => (await fuente()).leerPanel()
 export const enviarSolicitud: Fuente['enviar'] = async (...a) => (await fuente()).enviar(...a)
+export const miCuenta: Fuente['miCuenta'] = async () => (await fuente()).miCuenta()
+export const entrarCuenta: Fuente['entrarCuenta'] = async (...a) => (await fuente()).entrarCuenta(...a)
+export const salirCuenta: Fuente['salirCuenta'] = async () => (await fuente()).salirCuenta()
 export const esAdmin: Fuente['esAdmin'] = async () => (await fuente()).esAdmin()
 export const entrar: Fuente['entrar'] = async (...a) => (await fuente()).entrar(...a)
 export const salir: Fuente['salir'] = async () => (await fuente()).salir()

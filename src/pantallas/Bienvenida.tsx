@@ -13,12 +13,13 @@ import { esquemaInicio, iniciar } from '../datos/iniciar'
 import { AvisoArchivo, empezarConArchivo, leerArchivo } from '../intercambio/importar'
 import { diasPara } from '../logica/fechas'
 
-export function Bienvenida() {
+/** `cuenta`: el equipo con el que se inició sesión. Su número ya no se pregunta. */
+export function Bienvenida({ cuenta }: { cuenta?: { numero: number; nombre: string } }) {
   const [pais, setPais] = useState('mexico')
   const catalogo = usarCatalogo(pais)
   const paises = usarPaises()
-  const [numero, setNumero] = useState('')
-  const [nombre, setNombre] = useState('')
+  const [numero, setNumero] = useState(cuenta ? String(cuenta.numero) : '')
+  const [nombre, setNombre] = useState(cuenta?.nombre ?? '')
   const [primera, setPrimera] = useState<boolean>()
   // undefined = no ha elegido; null = todavía no sabe
   const [evento, setEvento] = useState<EventoCatalogo | null>()
@@ -62,7 +63,9 @@ export function Bienvenida() {
     setErrores({})
     setGuardando(true)
     try {
-      await empezarConArchivo(bd, await leerArchivo(archivo))
+      const leido = await leerArchivo(archivo)
+      if (cuenta && leido.contenido.espacio.numero !== cuenta.numero) throw new AvisoArchivo(`Ese archivo es del equipo ${leido.contenido.espacio.numero} y entraste con la cuenta del ${cuenta.numero}.`)
+      await empezarConArchivo(bd, leido)
       void revisarAlmacen().catch(() => null)
     } catch (e) {
       setErrores({ archivo: e instanceof AvisoArchivo ? e.message : 'No se pudo guardar. Revisa que haya espacio libre en el dispositivo.' })
@@ -85,14 +88,15 @@ export function Bienvenida() {
               </div>
               <LogoFTC sobreVino />
             </div>
-            <h1 className="mt-6 text-4xl text-crema">¿De qué equipo eres?</h1>
+            <h1 className="mt-6 text-4xl text-crema">{cuenta ? 'Prepara este dispositivo' : '¿De qué equipo eres?'}</h1>
             <label htmlFor="numero" className="mt-5 block text-lg">Número de equipo</label>
-            <input id="numero" inputMode="numeric" autoComplete="off" maxLength={5} value={numero}
+            <input id="numero" inputMode="numeric" autoComplete="off" maxLength={5} value={numero} readOnly={!!cuenta}
               aria-invalid={!!errores.numero} aria-describedby="error-numero"
               onChange={(e) => setNumero(e.target.value.replace(/\D/g, ''))}
               className="bisel mt-2 block h-24 w-full bg-crema text-center font-titulo text-6xl font-semibold text-vino tabular-nums outline-offset-4" />
             {errores.numero && <p id="error-numero" className="mt-2 text-lg font-semibold">{errores.numero}</p>}
             <div aria-live="polite" className="mt-4 min-h-14">
+              {!encontrado && cuenta && <p className="font-titulo text-2xl font-semibold">{cuenta.nombre}</p>}
               {encontrado && (
                 <>
                   <p className="font-titulo text-2xl font-semibold">{encontrado.nombre}</p>
@@ -107,9 +111,9 @@ export function Bienvenida() {
           <div>
             <h2 className="mb-3 text-2xl">¿De qué país son?</h2>
             <SelectorPais valor={pais} alCambiar={(p) => { setPais(p); setEvento(undefined) }} />
-            {catalogo === null && <p className="mt-2 text-lg">Sin internet no se puede buscar en ese país. Escribe el nombre de tu equipo.</p>}
+            {catalogo === null && !cuenta && <p className="mt-2 text-lg">Sin internet no se puede buscar en ese país. Escribe el nombre de tu equipo.</p>}
           </div>
-          {!encontrado && (
+          {!encontrado && !cuenta && (
             <div>
               <label htmlFor="nombre" className="text-lg font-semibold">Nombre del equipo</label>
               <input id="nombre" autoComplete="off" value={nombre} aria-invalid={!!errores.nombre}

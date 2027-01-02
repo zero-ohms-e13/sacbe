@@ -1,9 +1,14 @@
 // Lo que corre en Supabase cuando alguien manda un formulario. Repite las reglas porque cualquiera puede llamarla sin la app.
 // Se junta en un solo archivo con: node herramientas/funcion.mjs
 import { ZodError } from 'zod'
-import { aSolicitud, erroresDe } from './esquema'
+import { aSolicitud, erroresDe, esquemaCuenta } from './esquema'
 
 export interface ParaGuardar { p_tipo: string; p_datos: object; p_logo: string | null; p_huella: string }
+/** Crea la cuenta en Supabase, y quita la solicitud si no se pudo. */
+export interface Cuentas {
+  crear: (c: { id: string; email: string; password: string }) => Promise<'ok' | 'repetida'>
+  olvidar: (usuario: string) => Promise<void>
+}
 const MAXIMO = 420_000 // un logo de 300 000 y sus datos
 const CABECERAS = {
   'access-control-allow-origin': '*', 'access-control-allow-methods': 'POST, OPTIONS',
@@ -32,7 +37,7 @@ async function leer(req: Request): Promise<string | null> {
   return new Blob(partes as BlobPart[]).text()
 }
 
-export async function recibir(req: Request, secreto: string, guardar: (s: ParaGuardar) => Promise<string>): Promise<Response> {
+export async function recibir(req: Request, secreto: string, guardar: (s: ParaGuardar) => Promise<string>, cuentas: Cuentas): Promise<Response> {
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CABECERAS })
   if (req.method !== 'POST') return responder(405, { error: 'metodo' })
   try {
@@ -42,8 +47,19 @@ export async function recibir(req: Request, secreto: string, guardar: (s: ParaGu
     const { tipo, datos } = aSolicitud(cuerpo?.formulario, cuerpo?.valores)
     // El logo se guarda aparte.
     const { logo, ...resto } = { logo: null, ...datos } as { logo: string | null }
-    const r = await guardar({ p_tipo: tipo, p_datos: { ...resto, ...(tipo === 'publicar' && { logo: null }) }, p_logo: logo, p_huella: await huellaDe(req, secreto) })
-    return r === 'ok' ? responder(201, { ok: true }) : responder(429, { error: 'espera' })
+    const usuario = tipo === 'scouting' ? crypto.randomUUID() : undefined
+    const r = await guardar({ p_tipo: tipo, p_datos: { ...resto, ...(usuario && { usuario }), ...(tipo === 'publicar' && { logo: null }) }, p_logo: logo, p_huella: await huellaDe(req, secreto) })
+    if (r !== 'ok') return responder(429, { error: 'espera' })
+    if (usuario) {
+      // La solicitud va primero porque es la que cuenta cuántas llevan.
+      const { correo, clave } = esquemaCuenta.parse(cuerpo?.valores)
+      const creada = await cuentas.crear({ id: usuario, email: correo, password: clave }).catch(async (e: unknown) => { await cuentas.olvidar(usuario); throw e })
+      if (creada !== 'ok') {
+        await cuentas.olvidar(usuario)
+        return responder(409, { error: 'repetida' })
+      }
+    }
+    return responder(201, { ok: true })
   } catch (e) {
     if (e instanceof ZodError) return responder(422, { error: 'datos', campos: erroresDe(e) })
     if (e instanceof SyntaxError) return responder(400, { error: 'formato' })

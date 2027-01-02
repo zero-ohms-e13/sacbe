@@ -1,8 +1,10 @@
 import { writeFileSync } from 'node:fs'
 import { expect, test, type Page } from '@playwright/test'
-import { empezar } from './comun'
+import { empezar, HOY } from './comun'
 
 const paginas = (pdf: Buffer) => (pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) ?? []).length
+
+test.beforeEach(({ page }) => page.clock.setFixedTime(HOY))
 
 async function agregar(page: Page, ...numeros: number[]) {
   await page.goto('/equipos/agregar')

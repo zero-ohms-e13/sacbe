@@ -2,13 +2,14 @@ import type { PGlite } from '@electric-sql/pglite'
 import { execFileSync } from 'node:child_process'
 import { readFileSync, rmSync } from 'node:fs'
 import { beforeEach, expect, test } from 'vitest'
-import { recibir, type ParaGuardar } from '../../src/directorio/recibir'
+import { recibir, type Cuentas, type ParaGuardar } from '../../src/directorio/recibir'
 import { como, crearBase, id, SIN_PERMISO } from './comun'
 
 const [ADMIN, COACH] = [id(91), id(11)]
 let pg: PGlite
 beforeEach(async () => {
   pg = await crearBase()
+  CORREOS.clear()
   await pg.exec(`insert into auth.users values ('${ADMIN}'), ('${COACH}'); insert into admins values ('${ADMIN}');`)
 })
 const LOGO = 'data:image/png;base64,iVBORw0KGgo='
@@ -21,8 +22,20 @@ const guardar = async (s: ParaGuardar) => {
   if (r.error) throw new Error(r.error)
   return r.filas[0]!.r as string
 }
+const nadie: Cuentas = { crear: async () => { throw new Error('no debía crear cuentas') }, olvidar: async () => {} }
+/** Como las cuentas de Supabase, pero en la base de la prueba. */
+const CORREOS = new Map<string, string>()
+const cuentas: Cuentas = {
+  crear: async ({ id: u, email }) => {
+    if (CORREOS.has(email)) return 'repetida'
+    await pg.query('insert into auth.users values ($1)', [u])
+    CORREOS.set(email, u)
+    return 'ok'
+  },
+  olvidar: async (u) => { expect((await como(pg, 'servidor', "delete from solicitudes where tipo = 'scouting' and datos->>'usuario' = $1", [u], { guardar: true })).tocadas).toBe(1) },
+}
 const mandar = (cuerpo: unknown, ip = '1.1.1.1', g = guardar) =>
-  recibir(new Request('http://x', { method: 'POST', headers: { 'cf-connecting-ip': ip }, body: typeof cuerpo === 'string' ? cuerpo : JSON.stringify(cuerpo) }), 'secreto', g)
+  recibir(new Request('http://x', { method: 'POST', headers: { 'cf-connecting-ip': ip }, body: typeof cuerpo === 'string' ? cuerpo : JSON.stringify(cuerpo) }), 'secreto', g, cuentas)
 const filas = async (sql: string) => (await pg.query<Record<string, unknown>>(sql)).rows
 const ultima = async () => (await filas('select * from solicitudes order by creado_at desc limit 1'))[0]!
 const aprobar = (quien: string, s: unknown, equipo: object | null = null) => como(pg, quien, 'select aprobar_solicitud($1, $2) id', [s, equipo && JSON.stringify(equipo)], { guardar: true })
@@ -46,8 +59,8 @@ test('la función rechaza lo que la app no dejaría pasar', async () => {
     { formulario: 'consejo', valores: { ...registro, tema: 'otro', titulo: 'x', texto: 'Llámanos al 999 123 45 67 para platicar' } }]) expect(await estado(c), JSON.stringify(c)).toBe(422)
   expect(await estado('x'.repeat(420_001))).toBe(413)
   expect(await estado({ formulario: 'registro', valores: registro })).toBe(500)
-  expect((await recibir(new Request('http://x'), 's', no)).status).toBe(405)
-  expect((await recibir(new Request('http://x', { method: 'OPTIONS' }), 's', no)).headers.get('access-control-allow-headers')).toContain('apikey')
+  expect((await recibir(new Request('http://x'), 's', no, nadie)).status).toBe(405)
+  expect((await recibir(new Request('http://x', { method: 'OPTIONS' }), 's', no, nadie)).headers.get('access-control-allow-headers')).toContain('apikey')
 })
 
 test('frena a quien manda muchas sin afectar a los demás', async () => {
@@ -94,6 +107,60 @@ test('registro, corrección, consejo y baja, de principio a fin', async () => {
   // No queda nada del equipo, salvo que pidió la baja.
   expect(await filas('select (select count(*)::int from directorio) + (select count(*)::int from directorio_contactos) + (select count(*)::int from consejos) n')).toEqual([{ n: 0 }])
   expect(await filas('select tipo from solicitudes')).toEqual([{ tipo: 'baja' }])
+})
+
+const cuenta = { numero: '90700', nombre: 'Equipo nuevo', pais: 'México', correo: 'coach90700@equipo.example', clave: 'clave-inventada-1', adulto: true }
+const miCuenta = async (quien: string) => (await como(pg, quien, 'select mi_cuenta() c')).filas[0]?.c
+
+test('una cuenta de scouting no sirve hasta que la aprueban, y solo ve lo suyo', async () => {
+  expect((await mandar({ formulario: 'cuenta', valores: cuenta })).status).toBe(201)
+  const s = await ultima()
+  const usuario = CORREOS.get(cuenta.correo)!
+  expect(s).toMatchObject({ tipo: 'scouting', datos: { numero: 90700, correo: cuenta.correo, usuario } })
+  expect(JSON.stringify(await filas('select * from solicitudes'))).not.toContain(cuenta.clave)
+  expect(await miCuenta(usuario)).toEqual({ estado: 'pendiente' })
+  expect((await como(pg, usuario, 'select * from solicitudes')).filas).toEqual([])
+  expect((await como(pg, 'publico', 'select mi_cuenta()')).error).toBe(SIN_PERMISO)
+
+  for (const q of ['publico', usuario, COACH]) {
+    expect((await aprobar(q, s.id)).error, q).toBe(SIN_PERMISO)
+    expect((await como(pg, q, 'select privado.alta_de_coach($1)', [s.id])).error, q).toBe(SIN_PERMISO)
+  }
+  expect((await aprobar(ADMIN, s.id)).error).toBeNull()
+  expect(await miCuenta(usuario)).toEqual({ estado: 'lista', numero: 90700, nombre: 'Equipo nuevo', rol: 'coach' })
+  expect(await miCuenta(ADMIN)).toEqual({ estado: 'sin_equipo' })
+  expect((await como(pg, ADMIN, 'select privado.alta_de_coach($1)', [s.id])).error).toBe('P0002') // ya resuelta
+
+  // Otra persona pide el mismo equipo: no entra, ni aunque se apruebe por error.
+  await mandar({ formulario: 'cuenta', valores: { ...cuenta, correo: 'otro@equipo.example' } })
+  const otra = (await filas("select id from solicitudes where estado = 'pendiente'"))[0]!
+  expect((await aprobar(ADMIN, otra.id)).error).toBe('23505')
+  await pg.query("update solicitudes set estado = 'rechazada', motivo = 'No eran ellos' where id = $1", [otra.id])
+  expect(await miCuenta(CORREOS.get('otro@equipo.example')!)).toEqual({ estado: 'rechazada' })
+  // En pausa deja de alcanzar lo suyo.
+  await pg.exec('update espacios set activo = false')
+  expect(await miCuenta(usuario)).toEqual({ estado: 'pausa' })
+})
+
+test('si la cuenta no se pudo crear, no queda la solicitud', async () => {
+  await mandar({ formulario: 'cuenta', valores: cuenta })
+  expect((await mandar({ formulario: 'cuenta', valores: { ...cuenta, numero: '90701' } })).status).toBe(409)
+  expect(await filas('select datos->>\'numero\' n from solicitudes')).toEqual([{ n: '90700' }])
+  const rota: Cuentas = { ...cuentas, crear: async () => { throw new Error('caído') } }
+  const r = await recibir(new Request('http://x', { method: 'POST', body: JSON.stringify({ formulario: 'cuenta', valores: { ...cuenta, correo: 'b@equipo.example' } }) }), 's', guardar, rota)
+  expect(r.status).toBe(500)
+  expect(await filas('select 1 x from solicitudes')).toHaveLength(1)
+  for (const mal of [{ clave: 'corta' }, { adulto: false }, { correo: 'x' }, { numero: '0' }]) expect((await mandar({ formulario: 'cuenta', valores: { ...cuenta, ...mal } })).status).toBe(422)
+})
+
+test('salir del directorio no cierra la cuenta de scouting', async () => {
+  await mandar({ formulario: 'registro', valores: { ...registro, numero: '90700' } })
+  await aprobar(ADMIN, (await ultima()).id)
+  await mandar({ formulario: 'cuenta', valores: cuenta })
+  await aprobar(ADMIN, (await filas("select id from solicitudes where tipo = 'scouting'"))[0]!.id)
+  await mandar({ formulario: 'cambio', valores: { numero: 90700, tipo: 'baja', mensaje: '', correo: 'a@equipo.example', adulto: true } })
+  expect((await aprobar(ADMIN, (await filas("select id from solicitudes where tipo = 'baja'"))[0]!.id)).error).toBeNull()
+  expect(await miCuenta(CORREOS.get(cuenta.correo)!)).toMatchObject({ estado: 'lista' })
 })
 
 test('el logo solo puede estar en la carpeta de su equipo', async () => {

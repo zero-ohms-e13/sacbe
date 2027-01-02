@@ -142,3 +142,15 @@ La migración parte de `contexto/esquema.sql`, que se conserva como referencia. 
 - **Una baja borra también las solicitudes resueltas de ese equipo**, que tenían su correo. Queda solo la petición de baja.
 - **La parte pública y la del administrador usan conexiones separadas.** Así, aunque haya entrado un administrador, el directorio enseña solo lo público.
 - **La sesión del administrador se olvida al cerrar la pestaña.**
+
+## 2 de enero de 2027: Fase 2, menú de entrada y cuentas de Scouting
+
+- **Un dispositivo nuevo abre un menú:** Base de datos (sin cuenta) o Scouting (con cuenta). Después de preparar el dispositivo ya no sale: abre directo en el scouting, y a la base de datos se llega desde Más.
+- **La app publicada sigue igual.** El menú y las cuentas no se incluyen al compilar para publicar, como el directorio.
+- **Solo se necesita internet para entrar la primera vez.** Después la app no vuelve a revisar la cuenta, porque en el regional puede no haber internet.
+- **Registrarse no usa el registro abierto de Supabase.** La función `solicitud` crea la cuenta y una solicitud; sin aprobación no alcanza nada. La contraseña no se guarda en la solicitud.
+- **El correo no se comprueba solo.** El administrador confirma con el equipo antes de aprobar, con el correo del directorio si ya está ahí.
+- **Un administrador no puede meterse a un equipo que ya existe** (`privado.alta_de_coach`): así no ve el scouting de nadie.
+- **Por ahora, todos los dispositivos del equipo entran con la cuenta del coach** y ahí se elige "Los scouts". Las cuentas de cada scout vienen después.
+- **Falta recuperar la contraseña.** Necesita un servicio de correo.
+- **Las pruebas de navegador usan dos versiones:** el scouting se prueba tal como se publica, y el directorio y las cuentas, en la muestra.

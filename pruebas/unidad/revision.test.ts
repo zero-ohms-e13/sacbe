@@ -58,3 +58,12 @@ test('rechazar no publica y se puede volver a revisar', async () => {
   await d.aprobar('s1')
   await expect(d.reabrir('s1')).rejects.toThrow()
 })
+
+test('una cuenta de scouting se confirma con el correo que ya conocemos', async () => {
+  const pedir = { tipo: 'scouting' as const, id: 'c', creado_at: '2027-01-02T00:00:00Z', estado: 'pendiente' as const, motivo: null }
+  const datos = { numero: 90700, nombre: 'Nuevo', pais: 'México', correo: 'coach90700@equipo.example', adulto: true }
+  expect(correoParaConfirmar({ ...pedir, datos }, demo.equipos)).toBe('coach90700@equipo.example')
+  const ajeno = { ...pedir, datos: { ...datos, numero: 90008 } }
+  expect(correoParaConfirmar(ajeno, demo.equipos)).toBe('equipo90008@equipo.example')
+  expect(revisar(ajeno, demo.equipos, [], { nombre: 'Nuevo' }).map((a) => a.tipo)).toEqual(['bien', 'cuidado'])
+})

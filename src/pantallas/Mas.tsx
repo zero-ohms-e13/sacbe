@@ -35,7 +35,7 @@ export function Mas({ ajustes }: { ajustes: Ajustes }) {
 
       {import.meta.env.MODE !== 'production' && (
         <>
-          <h2 className="mt-9 text-2xl">Directorio de equipos</h2>
+          <h2 className="mt-9 text-2xl">Base de datos de equipos</h2>
           <p className="mt-2 max-w-prose text-lg">Equipos que aceptaron publicarse, sus redes y sus consejos. No muestra nada de tu scouting.</p>
           <Link to="/directorio" className="boton mt-4 bg-superficie">Ver el directorio</Link>
         </>

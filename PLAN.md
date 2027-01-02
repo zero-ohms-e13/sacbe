@@ -259,15 +259,15 @@ Se trabaja en la rama `fase-2`. La app publicada no cambia hasta después del re
 | Parte | Estado |
 |---|---|
 | 1. Base de datos y permisos | **Aplicada en el proyecto `sacbe` de la cuenta del equipo** el 30 de diciembre de 2026, y probada ahí: 457 pruebas, 0 fallas. Tiene solo equipos inventados |
-| 2. Directorio público | **Pantallas listas con equipos inventados** (`src/directorio/`): buscador, perfil, consejos, registro, correcciones, bajas y la pantalla del administrador (`/admin`). **Conectado a la base en la computadora de desarrollo.** Faltan crear la cuenta del administrador y probar con ella, el captcha y traer el CSV del formulario de Google |
-| 3. Cuentas y sincronización | Pendiente |
+| 2. Directorio público | **Pantallas listas con equipos inventados** (`src/directorio/`): buscador, perfil, consejos, registro, correcciones, bajas y la pantalla del administrador (`/admin`). **Conectado a la base en la computadora de desarrollo.** La cuenta del administrador ya tiene permiso (2 de enero de 2027); falta probar con ella aprobar y rechazar. Faltan el captcha y traer el CSV del formulario de Google |
+| 3. Cuentas y sincronización | **Menú de entrada, iniciar sesión y registrarse, listos en esta computadora** (`src/directorio/Entrada.tsx`). Falta aplicar en Supabase `20270102180000_cuentas.sql` y la función `solicitud` nueva. Después: cuentas de scouts y sincronización |
 | 4. Compartir el robot propio (D14) | Tabla lista; faltan las pantallas |
 
 Lo que hay que cuidar en las siguientes partes:
 
 - **Cuenta de Supabase del equipo:** organización `zeroohmsrobotics`, proyecto `sacbe`. La conexión directa de Claude sigue siendo la personal del coach, así que ahí no se aplica nada.
 - **Antes de publicar el directorio:** captcha, correr `supabase/pruebas/quitar_muestra.sql`, vaciar el espacio `logos`, y poner la dirección y la llave publicable en Vercel.
-- **El registro abierto de cuentas está apagado** en Supabase desde el 30 de diciembre de 2026. Las cuentas las crea el coach.
+- **El registro abierto de cuentas está apagado** en Supabase desde el 30 de diciembre de 2026. Así se queda: las cuentas de coach las crea la función `solicitud` y las aprueba un administrador; las de scouts las creará el coach.
 - **Usuarios** con número de equipo (`39538-scout1`). El coach crea las cuentas de su equipo con una Edge Function; un administrador aprueba a cada equipo.
 - **Horas:** Postgres regresa `+00:00` y la app usa `Z`. Al bajar datos hay que convertirlas, porque la fusión las compara como texto.
 - **Borrar es solo del coach en la nube.** En la app un scout puede quitar una foto o un puntaje suyo; falta decidir qué pasa con eso al sincronizar.

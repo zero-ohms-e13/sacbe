@@ -1,6 +1,6 @@
 // El directorio en Supabase. Los permisos los pone la base (supabase/migrations), no este archivo.
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
-import { ErrorClaro, type Panel } from './datos'
+import { ErrorClaro, type Cuenta, type Panel } from './datos'
 import { listaCanales, type Canal, type Consejo, type Directorio, type EquipoGuardado, type Formularios, type SolicitudGuardada } from './esquema'
 
 const URL_BASE = import.meta.env.VITE_SUPABASE_URL as string
@@ -10,6 +10,8 @@ const LLAVE = import.meta.env.VITE_SUPABASE_LLAVE as string // la publicable; la
 const publico = createClient(URL_BASE, LLAVE, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: 'sacbe-publico' } })
 // La sesión se olvida al cerrar la pestaña.
 const admin = createClient(URL_BASE, LLAVE, { auth: { storage: sessionStorage, storageKey: 'sacbe-admin', detectSessionInUrl: false } })
+// La de Scouting se queda en el dispositivo, para no escribir la contraseña cada vez.
+const cuenta = createClient(URL_BASE, LLAVE, { auth: { storage: localStorage, storageKey: 'sacbe-cuenta', detectSessionInUrl: false } })
 
 /** Supabase regresa los errores en vez de lanzarlos. */
 function bien<T>({ data, error }: { data: T; error: unknown }): NonNullable<T> {
@@ -58,7 +60,23 @@ export async function enviar<F extends keyof Formularios>(formulario: F, valores
     method: 'POST', headers: { apikey: LLAVE, 'content-type': 'application/json' }, body: JSON.stringify({ formulario, valores }),
   })
   if (r.status === 429) throw new ErrorClaro('Llegaron muchas solicitudes seguidas. Espera una hora y vuelve a intentar; lo que escribiste sigue aquí.')
+  if (r.status === 409) throw new ErrorClaro('Ese correo ya tiene cuenta. Regresa e inicia sesión.')
   if (!r.ok) throw new Error(`Respondió ${r.status}`)
+}
+
+// ---------- Cuentas de Scouting ----------
+export async function miCuenta(): Promise<Cuenta | null> {
+  const { data } = await cuenta.auth.getSession()
+  return data.session && bien(await cuenta.rpc('mi_cuenta')) as Cuenta
+}
+async function conClave(con: SupabaseClient, email: string, password: string): Promise<'ok' | 'mal'> {
+  const { error } = await con.auth.signInWithPassword({ email, password })
+  if (error && error.code !== 'invalid_credentials') throw error
+  return error ? 'mal' : 'ok'
+}
+export const entrarCuenta = (correo: string, clave: string) => conClave(cuenta, correo, clave)
+export async function salirCuenta(): Promise<void> {
+  await cuenta.auth.signOut({ scope: 'local' })
 }
 
 // ---------- Solo administradores ----------
@@ -68,11 +86,7 @@ export async function esAdmin(): Promise<boolean> {
   return bien(await admin.from('admins').select('usuario_id')).length > 0
 }
 export async function entrar(email: string, password: string): Promise<'ok' | 'mal' | 'no_admin'> {
-  const { error } = await admin.auth.signInWithPassword({ email, password })
-  if (error) {
-    if (error.code === 'invalid_credentials') return 'mal'
-    throw error
-  }
+  if (await conClave(admin, email, password) === 'mal') return 'mal'
   if (await esAdmin()) return 'ok'
   await salir()
   return 'no_admin'
@@ -113,7 +127,9 @@ export async function aprobar(id: string, equipo?: EquipoGuardado): Promise<stri
     const { data } = await admin.from('directorio').select('id').eq('numero', s.datos.numero).maybeSingle()
     if (data) await limpiarLogos(data.id as string)
   }
-  const carpeta = bien(await admin.rpc('aprobar_solicitud', { p_id: id, p_equipo: equipo ? { ...equipo, logo: undefined } : null })) as string
+  const r = await admin.rpc('aprobar_solicitud', { p_id: id, p_equipo: equipo ? { ...equipo, logo: undefined } : null })
+  if (s.tipo === 'scouting' && r.error?.code === '23505') throw new ErrorClaro(`El ${s.datos.numero} ya tiene una cuenta de Scouting. Revisa con el equipo quién la pidió.`)
+  const carpeta = bien(r) as string
   const logo = s.tipo === 'publicar' ? s.logo : equipo?.logo ?? null
   const cambia = s.tipo === 'publicar' ? !!logo : s.tipo === 'corregir' && !logo?.startsWith('https://')
   if (!cambia) return

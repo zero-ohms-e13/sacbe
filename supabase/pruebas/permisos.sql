@@ -11,7 +11,7 @@ declare
     jsonb_build_object('q', 'scout A', 'u', u[2], 'e', a, 'coach', false), jsonb_build_object('q', 'en pausa', 'u', u[4]),
     jsonb_build_object('q', 'administrador', 'u', u[5]), jsonb_build_object('q', 'sin equipo', 'u', u[6]));
   scouting text[] := array['equipos','contactos','eventos','evento_equipos','fichas','puntajes','partidos','observaciones','medios','valoraciones','borrados'];
-  p jsonb; t text; e uuid; rol text; r text; esperado text; ajenas int; total int; fila jsonb; sol uuid; dir uuid; dir2 uuid;
+  p jsonb; t text; e uuid; rol text; r text; esperado text; ajenas int; total int; fila jsonb; sol uuid; cta uuid; dir uuid; dir2 uuid;
   pruebas int := 0; fallas text[] := '{}';
 begin
   -- ---------- Datos inventados ----------
@@ -25,6 +25,7 @@ begin
   insert into public.directorio_contactos (directorio_id, tipo, valor, publico) values (dir, 'web', 'si', true), (dir, 'correo', 'no', false), (dir2, 'web', 'no', true);
   insert into public.consejos (directorio_id, tema, titulo, texto, aprobado) values (dir, 'otro', 'si', 'x', true), (dir, 'otro', 'no', 'x', false), (dir2, 'otro', 'no', 'x', true);
   insert into public.solicitudes (tipo, datos) values ('publicar', '{"numero":99990,"nombre":"Nuevo","acepta_mentoria":false,"contactos":[{"tipo":"correo","valor":"a@b.example","publico":false}]}') returning id into sol;
+  insert into public.solicitudes (tipo, datos) values ('scouting', jsonb_build_object('numero', 99989, 'nombre', 'Cuenta nueva', 'usuario', u[6])) returning id into cta;
   foreach e in array array[a, b, c] loop
     insert into public.equipos (espacio_id, id, numero, nombre, autor, dispositivo, actualizado_at) values (e, i[1], 99995, 'Observado', 'Scout 1', 'd', now());
     insert into public.contactos (espacio_id, id, equipo_id, tipo, valor, actualizado_at) values (e, i[2], i[1], 'web', 'x', now());
@@ -167,6 +168,26 @@ begin
     exception when insufficient_privilege then r := 'sin permiso'; when sqlstate 'P0999' then null; when others then r := sqlstate; end;
     execute 'reset role';
     pruebas := pruebas + 1; if r <> (case when p->>'q' = 'administrador' then '1' else 'sin permiso' end) then fallas := fallas || format('%s aprueba: %s', p->>'q', r); end if;
+
+    -- Cuentas: cada quien sabe cómo va la suya; aprobarlas es solo del administrador.
+    begin
+      execute format('set local role %I', rol);
+      r := public.mi_cuenta()->>'estado';
+    exception when insufficient_privilege then r := 'sin permiso'; when others then r := sqlstate; end;
+    execute 'reset role';
+    esperado := case p->>'q' when 'público' then 'sin permiso' when 'en pausa' then 'pausa' when 'administrador' then 'sin_equipo' when 'sin equipo' then 'pendiente' else 'lista' end;
+    pruebas := pruebas + 1; if r is distinct from esperado then fallas := fallas || format('%s, su cuenta: %s', p->>'q', r); end if;
+    foreach t in array array['select public.aprobar_solicitud($1)', 'select privado.alta_de_coach($1)'] loop
+      begin
+        execute format('set local role %I', rol);
+        execute t using cta;
+        execute 'reset role';
+        select rol_ into r from (select m.rol rol_ from public.miembros m join public.espacios x on x.id = m.espacio_id where m.usuario_id = u[6] and x.numero = 99989 and x.activo) q;
+        raise exception 'deshacer' using errcode = 'P0999';
+      exception when insufficient_privilege then r := 'sin permiso'; when sqlstate 'P0999' then null; when others then r := sqlstate; end;
+      execute 'reset role';
+      pruebas := pruebas + 1; if r is distinct from (case when p->>'q' = 'administrador' then 'coach' else 'sin permiso' end) then fallas := fallas || format('%s da de alta una cuenta: %s', p->>'q', r); end if;
+    end loop;
   end loop;
 
   -- La función que recibe solicitudes frena a quien manda muchas.

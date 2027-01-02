@@ -21,8 +21,9 @@ import { PasarDatos } from './pantallas/PasarDatos'
 import { PerfilEquipo } from './pantallas/PerfilEquipo'
 import { Tablero } from './pantallas/Tablero'
 
-/** El directorio público todavía es una muestra: no se incluye al compilar para publicar. */
+/** El directorio y las cuentas todavía se prueban: no se incluyen al compilar para publicar. */
 const Directorio = import.meta.env.MODE === 'production' ? null : lazy(() => import('./directorio/Directorio'))
+const Entrada = import.meta.env.MODE === 'production' ? null : lazy(() => import('./directorio/Entrada'))
 
 export function App() {
   const { pathname } = useLocation()
@@ -35,7 +36,7 @@ export function App() {
     <>
       <AvisoVersion />
       {ajustes === null ? (
-        <Bienvenida />
+        Entrada ? <Suspense><Entrada /></Suspense> : <Bienvenida />
       ) : (
         <ProveedorGlobo><Routes>
           <Route path="partidos/:id/:numero" element={<Tablero ajustes={ajustes} />} />

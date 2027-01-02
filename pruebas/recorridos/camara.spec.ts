@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { empezar } from './comun'
+import { empezar, HOY } from './comun'
 
 const medios = (page: Page) => page.evaluate(() => new Promise<{ tipo: string; peso: number; clase: string }[]>((bien) => {
   indexedDB.open('sacbe').onsuccess = (e) => {
@@ -52,6 +52,7 @@ test('el video se detiene solo a los 30 segundos, y al salir se guarda', async (
 })
 
 test('subo una foto grande y queda en menos de 300 KB; lo que no sirve lo explica', async ({ page }) => {
+  await page.clock.setFixedTime(HOY)
   await empezar(page)
   await page.goto('/camara?equipo=90001')
   // Ruido puro: lo más difícil de comprimir.
@@ -88,6 +89,7 @@ test('si no hay cámara, lo dice y deja subir de la galería', async ({ page }) 
   await page.addInitScript(() => {
     navigator.mediaDevices.getUserMedia = () => Promise.reject(new DOMException('no', 'NotAllowedError'))
   })
+  await page.clock.setFixedTime(HOY)
   await empezar(page)
   await page.goto('/camara?equipo=90001')
   await page.getByRole('button', { name: 'Abrir cámara' }).click()
